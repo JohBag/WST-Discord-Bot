@@ -200,6 +200,10 @@ without fixing a single name.
      Once per event, and again after the start is moved. With nobody signed up it still goes out,
      without pings. None for a cancelled one or one posted after its reminder time. A big event's
      pings are split over several messages.
+     Botty deletes its reminder once the event has ended (`events.durationMinutes` after the
+     start, when the Events tab entry completes too), and straight away when the event is
+     cancelled or its start moved, since the old one then gives the wrong time (decided
+     2026-11-22). Re-entering the same start written another way changes nothing.
    - **Warcraft Logs link:** when the auto-post handles a raid night, the retail raid whose time it
      overlaps (give or take an hour) gets a "📜 Warcraft Logs" line linking that night's log. When
      two logs fall near one raid, the one covering more of it keeps the link. Not for Forever: its

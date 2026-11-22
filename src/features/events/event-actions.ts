@@ -25,7 +25,7 @@ import { buildCharacterPanel, homeRealm, setSignupHook } from './character-panel
 import { characterName, charactersOf, gameName, loadCharacters } from './characters.js';
 import type { Character } from './characters.js';
 import { addMissingEntries, syncCalendar } from './calendar.js';
-import { reminderLead, sendReminders } from './reminders.js';
+import { clearStaleReminders, reminderLead, sendReminders } from './reminders.js';
 import { createSeries, loadSeries, postDueWeeks, saveSeries, shiftLike } from './series.js';
 import type { Series } from './series.js';
 import { catchUpInterest } from './interest.js';
@@ -401,7 +401,10 @@ async function saveFromForm(interaction: ModalSubmitInteraction, eventId: string
 			return;
 		}
 		start = parsed;
-		// A new start gets its own reminder
+	}
+	// The same start written another way changes nothing
+	if (start !== event.start) {
+		// A new start gets its own reminder, and the old one is deleted
 		event.reminded = false;
 		// Moved to later: sign-ups closed by the start open again, ones an officer closed stay closed
 		event.autoClosed = false;
@@ -424,6 +427,7 @@ async function saveFromForm(interaction: ModalSubmitInteraction, eventId: string
 	saveEvents(store);
 	log(`${interaction.user.username} edited ${event.title}${values.allWeeks ? ' and its later weeks' : ''}`);
 	await show(interaction, managePanel(event, values.allWeeks ? 'Saved for this and later weeks.' : 'Saved.'));
+	await clearStaleReminders(interaction.client);
 	await updatePost(interaction.client, event.id);
 	await syncAndReport(interaction, event);
 	let laterProblem: string | undefined;
@@ -821,6 +825,7 @@ export async function handleEventInteraction(interaction: AnyInteraction): Promi
 			saveEvents(store);
 			log(`${interaction.user.username} cancelled ${event.title}`);
 			await interaction.update(managePanel(event));
+			await clearStaleReminders(interaction.client);
 			await updatePost(interaction.client, event.id);
 			await syncAndReport(interaction, event);
 			return;
@@ -885,6 +890,7 @@ function runEventTimer(client: Client): void {
 					await updatePost(client, event.id);
 				}
 			}
+			await clearStaleReminders(client);
 			await sendReminders(client);
 			await postDueWeeks(client, async (c, event) => (await postEvent(c, event)).url);
 		} catch (error) {

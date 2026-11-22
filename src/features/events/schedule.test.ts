@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { applyToLaterWeeks, buildEventModal } from './event-actions.js';
 import { eventForLog, logUrl } from './logs.js';
 import { overlap } from './logs.js';
-import { reminderDue, reminderMessages, reminderPings, reminderText } from './reminders.js';
+import { reminderDue, reminderMessages, reminderPings, remindersStale, reminderText } from './reminders.js';
 import { createSeries, dueStarts, passedWeek, seriesEvent, shiftLike, weekAfter } from './series.js';
 import { createEvent, respond } from './store.js';
 import type { RaidEvent } from './store.js';
@@ -99,6 +99,25 @@ describe('reminders', () => {
 
 	it('should still go out with nobody signed up, without pings', () => {
 		assert.deepEqual(reminderMessages(raid(), []), [{ content: `**Mythic night** starts <t:${wednesday / 1000}:R>.`, users: [] }]);
+	});
+
+	it('should delete the reminder once the event has ended, two hours after the start', () => {
+		const sent = raid({ reminded: true, reminderMessageIds: ['r1'] });
+		assert.equal(remindersStale(sent, wednesday - 30 * 60 * 1000), false);
+		assert.equal(remindersStale(sent, wednesday + 2 * hour - 1), false);
+		assert.equal(remindersStale(sent, wednesday + 2 * hour), true);
+	});
+
+	it('should delete the reminder at once when the event is cancelled or moved', () => {
+		const before = wednesday - 30 * 60 * 1000;
+		assert.equal(remindersStale(raid({ reminded: true, reminderMessageIds: ['r1'], cancelled: true }), before), true);
+		// A new start re-arms the reminder, so the one sent belongs to the old start
+		assert.equal(remindersStale(raid({ reminded: false, reminderMessageIds: ['r1'] }), before), true);
+	});
+
+	it('should have nothing to delete when no reminder went out', () => {
+		assert.equal(remindersStale(raid({ reminded: true, cancelled: true }), wednesday + 3 * hour), false);
+		assert.equal(remindersStale(raid({ reminded: true, reminderMessageIds: [] }), wednesday + 3 * hour), false);
 	});
 
 	it('should split a big event into messages of at most 60 pings, each under 2000 characters', () => {
