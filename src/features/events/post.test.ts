@@ -55,6 +55,16 @@ describe('buildPostEmbed', () => {
 		]);
 	});
 
+	it('should link the name to the log once there is one, with no line of its own', () => {
+		const event = filledRaid();
+		assert.equal(buildPostEmbed(event, context).toJSON().url, undefined);
+		event.logUrl = 'https://www.warcraftlogs.com/reports/abc/';
+		const embed = buildPostEmbed(event, context).toJSON();
+		assert.equal(embed.title, 'Mythic night');
+		assert.equal(embed.url, 'https://www.warcraftlogs.com/reports/abc/');
+		assert.equal(embed.description, `Bring flasks.\n\n<t:${stamp}:F> (<t:${stamp}:R>)\n4 signed up`);
+	});
+
 	it('should mark closed and cancelled events', () => {
 		const event = raid();
 		event.closed = true;

@@ -205,7 +205,8 @@ without fixing a single name.
      cancelled or its start moved, since the old one then gives the wrong time (decided
      2026-11-22). Re-entering the same start written another way changes nothing.
    - **Warcraft Logs link:** when the auto-post handles a raid night, the retail raid whose time it
-     overlaps (give or take an hour) gets a "📜 Warcraft Logs" line linking that night's log. When
+     overlaps (give or take an hour) has its name on the post link to that night's log, like the
+     Warcraft Logs post's title (2026-11-23, replacing a separate "Warcraft Logs" line). When
      two logs fall near one raid, the one covering more of it keeps the link. Not for Forever: its
      logs aren't on the site Botty reads.
 

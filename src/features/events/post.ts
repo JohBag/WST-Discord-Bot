@@ -201,9 +201,6 @@ export function buildPostEmbed(event: RaidEvent, context: PostContext): EmbedBui
 	}
 	// The leader is in the footer, so the top is only what everyone checks
 	header.push(`<t:${start}:F> (<t:${start}:R>)`);
-	if (event.logUrl) {
-		header.push(`[Warcraft Logs](${event.logUrl})`);
-	}
 	// An event's Attending list already gives the count
 	if (event.kind === 'raid') {
 		header.push(`${inRoster} signed up`);
@@ -218,9 +215,11 @@ export function buildPostEmbed(event: RaidEvent, context: PostContext): EmbedBui
 		fields = trimmed(sections(event, context, false), room);
 	}
 
+	// Once Botty finds that night's log, the name links to it, like the Warcraft Logs post's title
 	return new EmbedBuilder()
 		.setColor(event.cancelled ? colors.cancelled : event.closed ? colors.closed : colors[event.game])
 		.setTitle(event.title)
+		.setURL(event.logUrl ?? null)
 		.setDescription(description)
 		.addFields(fields)
 		.setFooter({ text: footer });
