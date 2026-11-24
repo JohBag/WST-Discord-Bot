@@ -71,23 +71,30 @@ function numberTag(position: number, width: number): string {
 }
 
 // The words, without case or accents, split at anything that isn't a letter: "Goatfan | Dave",
-// "Goatfan|Dave" and "Goatfan 😈" all give goatfan and dave (or just goatfan)
+// "Goatfan|Dave" and "Zhartogar 😈" give goatfan, dave and zhartogar
 function words(name: string): string[] {
 	return name.split(/[^\p{L}\p{M}]+/u).map(realmKey).filter(Boolean);
 }
 
-// Whether two words name the same character: equal, or one short for the other (Lath for
-// Laththuzad) at 4 letters or more, so a 3-letter nickname like Art still shows on an alt called Arthas
-function sameName(x: string, y: string): boolean {
-	const [a, b] = [x, y].sort((p, q) => p.length - q.length);
-	return a === b || (a.length >= 4 && b.startsWith(a));
+// The parts of a server name, each as its letters run together: "Jay | BlueJay", "Tom (Holy pala)"
+// and "Slanetz I Luís" give jay and bluejay, tom and holypala, slanetz and luis
+function parts(name: string): string[] {
+	return name.split(/[|/()[\]]| I | - /).map(part => words(part).join('')).filter(Boolean);
 }
 
-// The member's name only adds something when no word of it is the character's name again, in
-// either half: "Goatfan | Dave" and "Jay | BlueJay" both repeat their character
+// The member's name only adds something when it isn't the character's name again: its first word
+// is the character, or one is short for the other at 4 letters or more (Lath for Laththuzad, but a
+// 3-letter nickname like Art still shows on an alt called Arthas), or any whole part of it is exactly
+// the character ("Jay | BlueJay" on Bluejay). Tag words ("Ana | Shadow priest" on Shadowstep) and a
+// real name an alt starts like ("Cronox | Daniel" on Danielle) still show
 function memberAddsToName(characterName: string, displayName: string): boolean {
 	const character = words(characterName)[0];
-	return !character || !words(displayName).some(word => sameName(character, word));
+	if (!character) {
+		return true;
+	}
+	const [a, b] = [character, words(displayName)[0] ?? ''].sort((x, y) => x.length - y.length);
+	const firstWordRepeats = a === b || (a.length >= 4 && b.startsWith(a));
+	return !firstWordRepeats && !parts(displayName).includes(character);
 }
 
 function rosterLine(event: RaidEvent, signup: Signup, number: string, context: PostContext, withMember: boolean): string {

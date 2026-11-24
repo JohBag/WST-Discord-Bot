@@ -96,9 +96,12 @@ without fixing a single name.
      mention in a post can read as "unknown user" on phones and takes three times the room.
    - **Calmer post** (2026-11-18). No realm and no spec name on the post: the spec icon and the role
      heading say enough, and the addon export still carries both. The member's server name is left
-     out when any word of it is the character's name, or one is short for the other at 4 letters
-     or more (Lath for Laththuzad, but Art still shows on Arthas), in either half ("Jay | BlueJay"
-     on Bluejay, 2026-11-24), so it only shows for alts and other names. Numbers on the stacked lines are padded with non-breaking spaces to the widest
+     out when its first word is the character's name, or one is short for the other at 4 letters
+     or more (Lath for Laththuzad, but Art still shows on Arthas), or when any whole part of it
+     (split at |, /, brackets, " I " or " - ") is exactly the character ("Jay | BlueJay" on
+     Bluejay, 2026-11-24). Class and role words ("Ana | Shadow priest" on Shadowstep) and a real
+     name an alt starts like ("Cronox | Daniel" on Danielle) still show, so it only shows for alts
+     and other names. Numbers on the stacked lines are padded with non-breaking spaces to the widest
      one, so the names line up. Unverified: that Discord keeps the padding.
    - **Icon before the number** (2026-11-18, overturning number first on every line, built
      2026-11-17 so the roster and the lists under it read the same). Every line with a character

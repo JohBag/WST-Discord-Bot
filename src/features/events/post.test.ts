@@ -295,9 +295,10 @@ describe('member names on roster lines', () => {
 		assert.equal(line('Lúthien', 'luthien'), ':demonology: `1` **Lúthien**');
 		assert.equal(line('Laththuzad', 'Lath|Paul'), ':demonology: `1` **Laththuzad**');
 		assert.equal(line('Bo', 'Bo | Bob'), ':demonology: `1` **Bo**');
-		// Either half of the name can be the character
+		// A later part of the name can be the character, exactly
 		assert.equal(line('Bluejay', 'Jay | BlueJay'), ':demonology: `1` **Bluejay**');
-		assert.equal(line('Laththuzad', 'Paul | Lath'), ':demonology: `1` **Laththuzad**');
+		assert.equal(line('Bluejay', 'Jay (Blue Jay)'), ':demonology: `1` **Bluejay**');
+		assert.equal(line('Al', 'Mary | Al'), ':demonology: `1` **Al**');
 	});
 
 	it('should keep the member name for an alt or any other name', () => {
@@ -309,7 +310,13 @@ describe('member names on roster lines', () => {
 		assert.equal(line('Goatfan', '😈'), ':demonology: `1` **Goatfan** 😈');
 		assert.equal(line('Regenerate', 'Beccy | Rebeccistan'), ':demonology: `1` **Regenerate** Beccy | Rebeccistan');
 		assert.equal(line('Arthas', 'Bob | Art'), ':demonology: `1` **Arthas** Bob | Art');
-	});
+		assert.equal(line('Sorin', 'Mochi | Ana'), ':demonology: `1` **Sorin** Mochi | Ana');
+		assert.equal(line('Toktar', 'Zhartogar 😈'), ':demonology: `1` **Toktar** Zhartogar 😈');
+		// Class and role words, and a real name an alt starts like, are not the character
+		assert.equal(line('Shadowstep', 'Ana | Shadow priest'), ':demonology: `1` **Shadowstep** Ana | Shadow priest');
+		assert.equal(line('Holycow', 'Tom (Holy pala)'), ':demonology: `1` **Holycow** Tom (Holy pala)');
+		assert.equal(line('Deathgrip', 'Kev | Death Knight'), ':demonology: `1` **Deathgrip** Kev | Death Knight');
+		assert.equal(line('Danielle', 'Cronox | Daniel'), ':demonology: `1` **Danielle** Cronox | Daniel');	});
 });
 
 describe('role and ready check icons', () => {
