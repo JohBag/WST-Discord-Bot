@@ -70,21 +70,24 @@ function numberTag(position: number, width: number): string {
 	return `\`${String(position).padStart(width, ' ')}\``;
 }
 
-// The first word, without case or accents, split at anything that isn't a letter: "Goatfan | Dave",
-// "Goatfan|Dave" and "Zhartogar 😈" give goatfan and zhartogar
-function firstWord(name: string): string {
-	return name.split(/[^\p{L}\p{M}]+/u).map(realmKey).find(Boolean) ?? '';
+// The words, without case or accents, split at anything that isn't a letter: "Goatfan | Dave",
+// "Goatfan|Dave" and "Goatfan 😈" all give goatfan and dave (or just goatfan)
+function words(name: string): string[] {
+	return name.split(/[^\p{L}\p{M}]+/u).map(realmKey).filter(Boolean);
 }
 
-// The member's name only adds something when it isn't the character's name again. One may be
-// short for the other (Lath for Laththuzad) at 4 letters or more, so a 3-letter nickname like Art
-// still shows on an alt called Arthas
+// Whether two words name the same character: equal, or one short for the other (Lath for
+// Laththuzad) at 4 letters or more, so a 3-letter nickname like Art still shows on an alt called Arthas
+function sameName(x: string, y: string): boolean {
+	const [a, b] = [x, y].sort((p, q) => p.length - q.length);
+	return a === b || (a.length >= 4 && b.startsWith(a));
+}
+
+// The member's name only adds something when no word of it is the character's name again, in
+// either half: "Goatfan | Dave" and "Jay | BlueJay" both repeat their character
 function memberAddsToName(characterName: string, displayName: string): boolean {
-	const [a, b] = [firstWord(characterName), firstWord(displayName)].sort((x, y) => x.length - y.length);
-	if (!a) {
-		return true;
-	}
-	return a !== b && (a.length < 4 || !b.startsWith(a));
+	const character = words(characterName)[0];
+	return !character || !words(displayName).some(word => sameName(character, word));
 }
 
 function rosterLine(event: RaidEvent, signup: Signup, number: string, context: PostContext, withMember: boolean): string {
@@ -107,10 +110,11 @@ function rosterLine(event: RaidEvent, signup: Signup, number: string, context: P
 	return parts.filter(Boolean).join(' ');
 }
 
-// Under the roster: spec icon, number and character, or number and member when there's no character
-function listedName(signup: Signup, number: string, context: PostContext): string {
+// Under the roster: number and character, or number and member when there's no character. Tentative
+// starts with the spec icon, since they may still come. Absent has none: they aren't bringing a spec
+function listedName(signup: Signup, number: string, context: PostContext, withIcon: boolean): string {
 	return signup.character
-		? [specIcon(context, signup.character), number, signup.character.name].filter(Boolean).join(' ')
+		? [withIcon ? specIcon(context, signup.character) : '', number, signup.character.name].filter(Boolean).join(' ')
 		: `${number} ${signup.displayName}`;
 }
 
@@ -159,7 +163,7 @@ function sections(event: RaidEvent, context: PostContext, withMember: boolean): 
 	for (const listed of listedStatuses) {
 		const members = event.signups.filter(s => s.status === listed.status).sort(byNumber);
 		if (members.length > 0) {
-			result.push({ heading: `${mark(context, listed)} ${listed.label} ${members.length}`, lines: members.map(s => listedName(s, plainNumber(s), context)), separator: ', ' });
+			result.push({ heading: `${mark(context, listed)} ${listed.label} ${members.length}`, lines: members.map(s => listedName(s, plainNumber(s), context, listed.status !== 'absence')), separator: ', ' });
 		}
 	}
 	return result;

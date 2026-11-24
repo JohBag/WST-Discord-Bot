@@ -96,15 +96,15 @@ without fixing a single name.
      mention in a post can read as "unknown user" on phones and takes three times the room.
    - **Calmer post** (2026-11-18). No realm and no spec name on the post: the spec icon and the role
      heading say enough, and the addon export still carries both. The member's server name is left
-     out when its first word is the character's name, or one is short for the other at 4 letters
-     or more (Lath for Laththuzad, but Art still shows on Arthas), so it only shows for alts and
-     other names. Numbers on the stacked lines are padded with non-breaking spaces to the widest
+     out when any word of it is the character's name, or one is short for the other at 4 letters
+     or more (Lath for Laththuzad, but Art still shows on Arthas), in either half ("Jay | BlueJay"
+     on Bluejay, 2026-11-24), so it only shows for alts and other names. Numbers on the stacked lines are padded with non-breaking spaces to the widest
      one, so the names line up. Unverified: that Discord keeps the padding.
    - **Icon before the number** (2026-11-18, overturning number first on every line, built
      2026-11-17 so the roster and the lists under it read the same). Every line with a character
-     reads spec icon, number, name, on the roster and under it alike. A member who answered
+     reads spec icon, number, name, on the roster and Tentative alike. A member who answered
      without a character, or whose icon isn't uploaded, has no icon, so their number starts the
-     line.
+     line. Absent has no spec icons (2026-11-24): they aren't bringing a spec.
    - **WoW's own icons** (2026-11-18, overturning the class icon on each line). Each line shows the
      spec's icon instead of the class icon, as Raid-Helper does: the spec at a glance, for about the same
      room, at the cost of telling the class apart less quickly (Shadow and Affliction are both

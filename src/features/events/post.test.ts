@@ -18,7 +18,7 @@ function raid(game: 'retail' | 'forever' = 'retail', description = 'Bring flasks
 	return createEvent({ game, kind: 'raid', title: 'Mythic night', description, start, leaderId: 'lead', leaderName: 'Leesha', channelId: 'c' }, 0, 'e1');
 }
 
-function signUp(event: RaidEvent, userId: string, name: string, classId: string, specId: string, status: 'signed' | 'late' | 'tentative' = 'signed', offSpecId?: string, realm = 'Aggramar', displayName = `Discord${name.split(' ')[0]}`) {
+function signUp(event: RaidEvent, userId: string, name: string, classId: string, specId: string, status: 'signed' | 'late' | 'tentative' | 'absence' = 'signed', offSpecId?: string, realm = 'Aggramar', displayName = `Discord${name.split(' ')[0]}`) {
 	const store: CharacterStore = {};
 	addCharacter(store, userId, { game: event.game, name, realm: event.game === 'retail' ? realm : '', classId, specId, offSpecId }, `${userId}-c`);
 	respond(event, userId, displayName, status, signupChoices(store[userId])[0]);
@@ -254,6 +254,17 @@ describe('numbers on the post', () => {
 		]);
 	});
 
+	it('should show no spec icon on Absent, even for a character, but keep it on Tentative', () => {
+		const event = raid();
+		signUp(event, 'u1', 'Slanetz', 'PALADIN', 'retribution', 'absence');
+		signUp(event, 'u2', 'Nel', 'MAGE', 'frost', 'tentative');
+		respond(event, 'u3', 'Bart', 'absence');
+		assert.deepEqual(fieldsOf(event).slice(3), [
+			['❔ Tentative 1', ':frost: `2` Nel'],
+			['🚫 Absent 2', '`1` Slanetz, `3` Bart'],
+		]);
+	});
+
 	it('should pad the numbers to the widest one with non-breaking spaces, so the names line up', () => {
 		const event = raid();
 		for (let i = 1; i <= 9; i++) {
@@ -284,6 +295,9 @@ describe('member names on roster lines', () => {
 		assert.equal(line('Lúthien', 'luthien'), ':demonology: `1` **Lúthien**');
 		assert.equal(line('Laththuzad', 'Lath|Paul'), ':demonology: `1` **Laththuzad**');
 		assert.equal(line('Bo', 'Bo | Bob'), ':demonology: `1` **Bo**');
+		// Either half of the name can be the character
+		assert.equal(line('Bluejay', 'Jay | BlueJay'), ':demonology: `1` **Bluejay**');
+		assert.equal(line('Laththuzad', 'Paul | Lath'), ':demonology: `1` **Laththuzad**');
 	});
 
 	it('should keep the member name for an alt or any other name', () => {
@@ -293,6 +307,8 @@ describe('member names on roster lines', () => {
 		assert.equal(line('Arthas', 'Art | Bob'), ':demonology: `1` **Arthas** Art | Bob');
 		assert.equal(line('Danbearpig', 'Dan | Dan'), ':demonology: `1` **Danbearpig** Dan | Dan');
 		assert.equal(line('Goatfan', '😈'), ':demonology: `1` **Goatfan** 😈');
+		assert.equal(line('Regenerate', 'Beccy | Rebeccistan'), ':demonology: `1` **Regenerate** Beccy | Rebeccistan');
+		assert.equal(line('Arthas', 'Bob | Art'), ':demonology: `1` **Arthas** Bob | Art');
 	});
 });
 
