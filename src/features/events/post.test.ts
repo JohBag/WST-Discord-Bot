@@ -299,6 +299,10 @@ describe('member names on roster lines', () => {
 		assert.equal(line('Bluejay', 'Jay | BlueJay'), ':demonology: `1` **Bluejay**');
 		assert.equal(line('Bluejay', 'Jay (Blue Jay)'), ':demonology: `1` **Bluejay**');
 		assert.equal(line('Al', 'Mary | Al'), ':demonology: `1` **Al**');
+		// Whatever the separator
+		for (const name of ['Jay • BlueJay', 'Jay-BlueJay', 'Jay – BlueJay', 'Jay l BlueJay', 'Jay 🐦 Blue Jay', 'Jay | Bluejay-Aggramar', 'Jay | 𝓑𝓵𝓾𝓮𝓙𝓪𝔂']) {
+			assert.equal(line('Bluejay', name), ':demonology: `1` **Bluejay**', name);
+		}
 	});
 
 	it('should keep the member name for an alt or any other name', () => {
@@ -316,7 +320,9 @@ describe('member names on roster lines', () => {
 		assert.equal(line('Shadowstep', 'Ana | Shadow priest'), ':demonology: `1` **Shadowstep** Ana | Shadow priest');
 		assert.equal(line('Holycow', 'Tom (Holy pala)'), ':demonology: `1` **Holycow** Tom (Holy pala)');
 		assert.equal(line('Deathgrip', 'Kev | Death Knight'), ':demonology: `1` **Deathgrip** Kev | Death Knight');
-		assert.equal(line('Danielle', 'Cronox | Daniel'), ':demonology: `1` **Danielle** Cronox | Daniel');	});
+		assert.equal(line('Danielle', 'Cronox | Daniel'), ':demonology: `1` **Danielle** Cronox | Daniel');
+		assert.equal(line('Rowodent', 'Nwine'), ':demonology: `1` **Rowodent** Nwine');
+	});
 });
 
 describe('role and ready check icons', () => {
