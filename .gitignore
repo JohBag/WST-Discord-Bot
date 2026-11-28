@@ -18,6 +18,7 @@ debug_output.pcm
 verify.wav
 /music/
 /eval/
+/reports/
 docs/issues.md
 
 # Left behind if the bot stops halfway through saving

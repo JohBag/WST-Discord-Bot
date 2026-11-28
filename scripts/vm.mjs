@@ -37,6 +37,30 @@ const localCommands = {
 		spawnSync('ssh', ['-o', 'LogLevel=ERROR', host, `rm -rf ${dir}/eval`], { stdio: 'inherit' });
 		return copied;
 	},
+	// Saves how active each channel has been over the last year into reports/. Like chats, it reads the
+	// guild with the production token on the VM. The tool is copied over first, so it runs without a deploy.
+	'channel-stats': () => {
+		const tools = ['channel-stats.js', 'channel-stats-report.js'];
+		const built = spawnSync('npm', ['run', 'build'], { stdio: 'inherit', shell: true });
+		if (built.status !== 0) {
+			return built;
+		}
+		const sent = spawnSync('scp', ['-o', 'LogLevel=ERROR', ...tools.map(file => `dist/tools/${file}`), `${host}:wst/dist/tools/`], { stdio: 'inherit' });
+		if (sent.status !== 0) {
+			return sent;
+		}
+		const counted = spawnSync('ssh', ['-o', 'LogLevel=ERROR', host, `${nvm} && cd ${dir} && node --env-file=.env dist/tools/channel-stats.js`], { stdio: 'inherit' });
+		if (counted.status !== 0) {
+			return counted;
+		}
+		fs.mkdirSync('reports', { recursive: true });
+		const copied = spawnSync('scp', ['-o', 'LogLevel=ERROR', `${host}:wst/reports/channel-stats.*`, 'reports/'], { stdio: 'inherit' });
+		// Kept on the VM when the copy failed, so the run isn't lost
+		if (copied.status === 0) {
+			spawnSync('ssh', ['-o', 'LogLevel=ERROR', host, `rm -rf ${dir}/reports`], { stdio: 'inherit' });
+		}
+		return copied;
+	},
 };
 
 const name = process.argv[2];
