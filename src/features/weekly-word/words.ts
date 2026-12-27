@@ -50,6 +50,16 @@ export function isNamed(word: Word, name: string): boolean {
 		accepted === guess || (accepted.length >= minTypoLength && isOneTypoAway(accepted, guess)));
 }
 
+// The name in a plain guess as the member typed it ("botty is it a murlok?"), or empty. The model that
+// sorts questions can take a typo for another name
+export function guessedName(message: string, botNames: string[]): string {
+	let text = message.trim().toLowerCase();
+	for (const name of botNames) {
+		text = text.replace(new RegExp(`^(hey |hi |ok )?@?${name}\\b[\\s,:!]*`), '');
+	}
+	return text.match(/^(?:is it|is this|my guess is|my guess:|i guess)\s+(.+?)[\s?!.]*$/)?.[1] ?? '';
+}
+
 // Shorter names are too close to other words
 const minTypoLength = 7;
 

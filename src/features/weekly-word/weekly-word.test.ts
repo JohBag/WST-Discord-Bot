@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { endRound, hasAskedToday, isOpen, nextQuestionAt, weekOf, weekToStart } from './store.js';
 import type { Answer, GameStore, Round } from './store.js';
-import { isNamed, unusedWords } from './words.js';
+import { guessedName, isNamed, unusedWords } from './words.js';
 import type { Word } from './words.js';
 import { boardEmbed } from './board.js';
 import { lines } from './text.js';
@@ -103,6 +103,13 @@ describe('weekly word: names', () => {
 		for (const name of ['lch kng', 'lich', 'lich kingdom', 'Arthus']) {
 			assert.equal(isNamed(word, name), false, name);
 		}
+	});
+
+	it('should read a plain guess as the member typed it', () => {
+		assert.equal(guessedName('Botty, is it the Lihc King??', ['botty']), 'the lihc king');
+		assert.equal(guessedName('my guess is Arthas', ['botty']), 'arthas');
+		assert.equal(guessedName('does it know the lich king?', ['botty']), '');
+		assert.equal(isNamed(word, guessedName('is it bigger than the lich king?', ['botty'])), false);
 	});
 
 	it('should not repeat a word', () => {

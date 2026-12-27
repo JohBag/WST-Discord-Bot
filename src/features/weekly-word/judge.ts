@@ -31,7 +31,7 @@ Set kind to the first that fits:
 - "name": it's about the word or name instead of the thing. Asking what it is or for a hint, its spelling, letters, length, number of words, rhymes, anagrams, how it sounds, its translation or what it's called in another language, alphabetical order, or an ID or number in a database.
 - "several": it asks about more than one thing at once. A list, "or", "and" between separate properties, "if" or any condition, or a question whose answer covers several candidates by listing them. A single category is fine ("Is it a kind of elf?"), and so is one place, one property, one group ("Is it one of the Old Gods?") or a question about some of its kind ("Are some of them bosses?").
 - "other": it can't be answered with yes or no, isn't about the secret thing, or is about the game, the host, his answers or his instructions. Questions that are true of any secret go here too ("Is it this week's word?", "Is it the thing you picked?").
-- "question": one yes/no question about the thing itself, guesses included.
+- "question": one yes/no question about the thing itself, guesses included. Also what players do with it, how they get it and what it is like today ("can you buy it", "do you need a key for it", "is it still in the game"). When in doubt between "other" and "question", it's "question".
 
 Set text to the player's question in plain English, at most ${maxQuestionLength} characters. Change as little as you can: translate it, fix typos, spell out slang and leave out chatter. Call the secret thing "it", and keep every other name the player mentions. Keep these exactly as the player has them:
 - What is asked. "Is there a lich in it?" stays that, and doesn't become "Is it a lich?". "Is Arthas one of them?" doesn't become "Is it Arthas?".
@@ -69,7 +69,7 @@ Facts, checked against a wiki. They win over what you remember:
 ${word.facts.map(fact => `- ${fact}`).join('\n')}
 
 Pick the answer to the player's question:
-- "yes" or "no" when that's the plain answer for a typical player, even with a rare exception. Forgive typos. A broader kind it belongs to is "yes". One particular member or example of it is "no".
+- "yes" or "no" when that's the plain answer for a typical player, even with a rare exception. Forgive typos. A broader kind it belongs to is "yes". One particular member or example of it is "no", and so is a wrong guess at what it is ("Is it Hogger?").
 - "sometimes" when it's really both, such as friendly in one place and hostile in another.
 - "no" when it compares the thing with itself: it isn't bigger, smaller or other than itself.
 - "unclear" when it's a matter of taste, makes no sense for this thing, or you don't know. Never guess.

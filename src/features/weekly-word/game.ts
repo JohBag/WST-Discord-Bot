@@ -11,7 +11,7 @@ import { answerQuestion, sortQuestion } from './judge.js';
 import { endRound, hasAskedToday, isOpen, loadGame, nextQuestionAt, saveGame, weekToStart } from './store.js';
 import type { Round } from './store.js';
 import { answerNames, lines, title } from './text.js';
-import { isNamed, loadWords, unusedWords } from './words.js';
+import { guessedName, isNamed, loadWords, unusedWords } from './words.js';
 import type { Word } from './words.js';
 
 // The weekly guessing game (docs/weekly-word.md): a word every Monday, one yes/no question a day per
@@ -154,7 +154,7 @@ async function ask(call: ToolCall, askers: Asker[], now = Date.now()): Promise<s
 			}
 			return `${name}: ${lines[question.kind](config.weeklyWord.questionsPerDay)}`;
 		}
-		const named = isNamed(word, question.name);
+		const named = isNamed(word, question.name) || isNamed(word, guessedName(wanted, config.nicknames));
 		const answer = named ? 'yes' : await answerQuestion(word, question);
 		round.questions.push({ userId: asker.userId, userName: asker.displayName, text: question.text, answer, at: sentAt, messageId: asker.messageId });
 		round.boardStale = true;
