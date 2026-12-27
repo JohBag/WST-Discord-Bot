@@ -14,13 +14,12 @@ const colors = { open: 0x0099FF, named: 0x3BA55D, notNamed: 0x95A5A6 };
 export function boardEmbed(store: GameStore, word: Word): EmbedBuilder {
 	const round = store.round!;
 	const { ended } = round;
-	const label = ended ? word.answer : word.category[0].toUpperCase() + word.category.slice(1);
-	const head = !ended ? lines.announcement(word.category, config.weeklyWord.questionsPerDay)
+	const head = !ended ? lines.announcement(config.weeklyWord.questionsPerDay)
 		: ended.winner ? lines.named(ended.winner, word.answer, round.questions.length)
 		: lines.notNamed(word.answer);
 	return new EmbedBuilder()
 		.setColor(!ended ? colors.open : ended.winner ? colors.named : colors.notNamed)
-		.setTitle(`${title}: ${label}`)
+		.setTitle(ended ? `${title}: ${word.answer}` : title)
 		.setDescription([head, `**Questions asked: ${round.questions.length}**`, ...groups(round, maxLength - head.length - 50)].join('\n\n'))
 		.setFooter({ text: `Score: Guild ${store.score.guild}, Botty ${store.score.botty}` });
 }

@@ -113,15 +113,15 @@ describe('weekly word: names', () => {
 describe('weekly word: the board', () => {
 	it('should group the questions and not show the word while it is open', () => {
 		const board = boardEmbed(store(round([{}, { text: 'Is it alive?', answer: 'no' }, { text: 'Is it a king?' }])), word).toJSON();
-		assert.equal(board.title, 'Guess the Word: Character');
+		assert.equal(board.title, 'Guess the Word');
 		assert.ok(board.description!.endsWith('**Questions asked: 3**\n\n**Yes**\nIs it undead?\nIs it a king?\n\n**No**\nIs it alive?'));
 		assert.equal(board.footer!.text, 'Score: Guild 3, Botty 1');
-		assert.ok(!JSON.stringify(board).includes('Lich'));
+		assert.ok(!/lich|character/i.test(JSON.stringify(board)));
 	});
 
 	it('should only mention a daily limit when there is one', () => {
-		assert.ok(lines.announcement('item', 1).includes('here in chat, one each per day.'));
-		assert.ok(!lines.announcement('item', 0).includes('per day'));
+		assert.ok(lines.announcement(1).includes('here in chat, one each per day.'));
+		assert.ok(!lines.announcement(0).includes('per day'));
 		assert.ok(!lines.name(0).includes('today'));
 	});
 

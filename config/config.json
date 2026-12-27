@@ -64,7 +64,7 @@
 	"weeklyWord": {
 		"channelId": "",
 		"model": "claude-sonnet-5-5",
-		"questionsPerDay": 0,
+		"questionsPerDay": 1,
 		"wordList": "weekly-words"
 	}
 }

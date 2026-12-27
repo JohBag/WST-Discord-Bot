@@ -15,19 +15,18 @@ a glance what's been ruled out, and nobody can get the word out of him except by
 | New word | Monday 10:00 server time |
 | Ends | When it's named, or Sunday 23:59 |
 | Named early | The next word still comes on Monday |
-| Questions per member | No limit for the first weeks (`questionsPerDay` 0). Set to 1, it's one a day, new at midnight server time |
+| Questions per member | 1 a day, so at most 7 a week. A new day starts at midnight server time (`questionsPerDay`, 0 for no limit) |
 | Questions for the whole guild | No limit |
 | Guessing | A question like any other: "Is it Hogger?" |
-| Hint | The category, in the announcement: creature, character, place, item or spell |
-| Answers | Yes, No, Sometimes, Unclear. With a daily limit all four use a question |
+| Hint | None. Members find out what kind of thing it is by asking |
+| Answers | Yes, No, Sometimes, Unclear. All four use the day's question |
 | Doesn't use it | A question that breaks the rules below, and any error |
 | Win | Someone names it: the guild wins and that member gets the credit |
 | Loss | Botty wins and shows the word |
 
 Changed from the first plan (2026-12-27): questions are asked in chat instead of with a button, and
-the guild has no shared limit of 20. After the first test the daily limit went too: getting close is
-easy, the exact word is hard. One person can now name the word alone in an evening, and the channel
-then waits until Monday. If that happens, the daily limit comes back or a new word comes sooner.
+the guild has no shared limit of 20. No daily limit was tried too, but then one
+person can name the word alone in an evening, so it stays at one a day to keep it a group effort.
 
 **Not allowed**, and free to try again:
 
@@ -38,7 +37,7 @@ then waits until Monday. If that happens, the daily limit comes back or a new wo
 
 ## What members see
 
-- **The board**, one pinned post per word: category, how many questions have been asked, and the
+- **The board**, one pinned post per word: how many questions have been asked, and the
   questions grouped under Yes, No, Sometimes and Unclear. At the end it shows the word, who named it
   and the running score between the guild and Botty.
 - **The answer in chat:** who asked, the question as Botty read it, the answer and a link to the board.
@@ -50,8 +49,8 @@ No pings.
 Telling a model to keep a secret is what people know how to get around. Here nothing written by
 something that knows the word is ever posted.
 
-1. **The Botty who chats doesn't know the word.** His prompt says that a game is on and what the
-   category is. When someone asks about the word he calls a tool, and the tool's answer is what gets
+1. **The Botty who chats doesn't know the word.** His prompt only says that a
+   game is on. When someone asks about the word he calls a tool, and the tool's answer is what gets
    posted. He can be talked into anything and still has nothing to give away.
 2. **A second model call sorts the question, without knowing the word.** It rejects what isn't allowed,
    so a rejection says nothing about the word. It rewrites the rest as one plain question of at most
@@ -76,7 +75,7 @@ looks like theirs. Each message counts once.
 ## Words
 
 - Things every WoW player knows, from any expansion, that don't change with patches.
-- Each has a category, its accepted names and a fact sheet of about 15 facts, checked against a WoW
+- Each has a category (for the step that answers, never shown), its accepted names and a fact sheet of about 15 facts, checked against a WoW
   wiki. The answers come from the sheet first, since the model gets details wrong from memory.
 - `config/weekly-words.json`, 12 words to start with (12 weeks). Copied to the VM with
   `npm run vm -- words`. Picked at random, never repeated. When two are left, Botty logs a warning.

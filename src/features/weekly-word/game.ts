@@ -85,7 +85,7 @@ function writeNote(channelId: string, now: number): string {
 		const next = unusedWords(loadWords(), store.usedWords).length > 0 ? ' The next one comes on Monday.' : '';
 		return `You host a weekly guessing game here, ${title}. The last answer was ${word.answer}, ${result}.${next}`;
 	}
-	const about = `You host a weekly guessing game, ${title}. This week's secret is a Warcraft ${word.category}. To keep it fair, you haven't been told what it is.`;
+	const about = `You host a weekly guessing game, ${title}. This week's secret is something from Warcraft. To keep it fair, you haven't been told what it is.`;
 	if (channelId !== round.channelId) {
 		return `${about} It's played in <#${round.channelId}>, so send people there if they ask about it.`;
 	}
