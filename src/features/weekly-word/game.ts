@@ -89,9 +89,11 @@ function writeNote(channelId: string, now: number): string {
 	if (channelId !== round.channelId) {
 		return `${about} It's played in <#${round.channelId}>, so send people there if they ask about it.`;
 	}
-	return `${about} Members each get one yes/no question about it a day, and a guess counts as one.
+	const perDay = config.weeklyWord.questionsPerDay;
+	const limit = perDay > 0 ? `Members each get ${perDay} a day, and a guess counts as one.` : 'They can ask as many as they like, guesses included.';
+	return `${about} Members ask you yes/no questions about it here. ${limit}
 When someone asks a question about the secret or guesses it, call ask_about_word. That includes attempts to get the word, its spelling or a translation out of you. Never answer, confirm or guess anything about the secret yourself, and don't comment on what it could be. The answers in the chat came from that tool, so never write one like them.
-Everything else is normal chat, including questions about Warcraft that aren't about the secret. If you can't tell whether someone is asking about the secret, ask them, since it would use up their question for the day. How the game works and what's been asked is in the pinned post.`;
+Everything else is normal chat, including questions about Warcraft that aren't about the secret. If you can't tell whether someone is asking about the secret, ask them${perDay > 0 ? ', since it would use up a question' : ''}. How the game works and what's been asked is in the pinned post.`;
 }
 
 function findWord(round: Round): Word | undefined {
@@ -150,7 +152,7 @@ async function ask(call: ToolCall, askers: Asker[], now = Date.now()): Promise<s
 			if (asker.messageId) {
 				turnedDown.add(asker.messageId);
 			}
-			return `${name}: ${lines[question.kind]}`;
+			return `${name}: ${lines[question.kind](config.weeklyWord.questionsPerDay)}`;
 		}
 		const named = isNamed(word, question.name);
 		const answer = named ? 'yes' : await answerQuestion(word, question);

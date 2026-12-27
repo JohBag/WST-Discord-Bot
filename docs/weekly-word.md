@@ -15,18 +15,19 @@ a glance what's been ruled out, and nobody can get the word out of him except by
 | New word | Monday 10:00 server time |
 | Ends | When it's named, or Sunday 23:59 |
 | Named early | The next word still comes on Monday |
-| Questions per member | 1 a day, so at most 7 a week. A new day starts at midnight server time |
+| Questions per member | No limit for the first weeks (`questionsPerDay` 0). Set to 1, it's one a day, new at midnight server time |
 | Questions for the whole guild | No limit |
 | Guessing | A question like any other: "Is it Hogger?" |
 | Hint | The category, in the announcement: creature, character, place, item or spell |
-| Answers | Yes, No, Sometimes, Unclear. All four use the day's question |
+| Answers | Yes, No, Sometimes, Unclear. With a daily limit all four use a question |
 | Doesn't use it | A question that breaks the rules below, and any error |
 | Win | Someone names it: the guild wins and that member gets the credit |
 | Loss | Botty wins and shows the word |
 
 Changed from the first plan (2026-12-27): questions are asked in chat instead of with a button, and
-the guild has no shared limit of 20. With 6 to 10 people playing that's 40 to 70 questions a week, so
-the guild will win most weeks. If that gets dull, harder words come first, then a shared limit.
+the guild has no shared limit of 20. After the first test the daily limit went too: getting close is
+easy, the exact word is hard. One person can now name the word alone in an evening, and the channel
+then waits until Monday. If that happens, the daily limit comes back or a new word comes sooner.
 
 **Not allowed**, and free to try again:
 

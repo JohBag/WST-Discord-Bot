@@ -5,6 +5,7 @@ import type { Answer, GameStore, Round } from './store.js';
 import { isNamed, unusedWords } from './words.js';
 import type { Word } from './words.js';
 import { boardEmbed } from './board.js';
+import { lines } from './text.js';
 import { findQuestion, looksLikeAnswer } from './game.js';
 import type { Asker } from '../reminders/chat-tools.js';
 import { selectTools, wordTool } from '../../ai/tools.js';
@@ -60,10 +61,11 @@ describe('weekly word: weeks and turns', () => {
 
 	it('should give each member one question a day, new at midnight', () => {
 		const asked = round([{}]);
-		assert.equal(hasAskedToday(asked, 'u1', wednesday + 3 * hour), true);
-		assert.equal(hasAskedToday(asked, 'u1', wednesday + 4 * hour), false);
-		assert.equal(hasAskedToday(asked, 'u2', wednesday), false);
+		assert.equal(hasAskedToday(asked, 'u1', wednesday + 3 * hour, 1), true);
+		assert.equal(hasAskedToday(asked, 'u1', wednesday + 4 * hour, 1), false);
+		assert.equal(hasAskedToday(asked, 'u2', wednesday, 1), false);
 		assert.equal(hasAskedToday(asked, 'u1', wednesday, 2), false);
+		assert.equal(hasAskedToday(asked, 'u1', wednesday, 0), false);
 		assert.equal(nextQuestionAt(asked, wednesday), wednesday + 4 * hour);
 	});
 
@@ -115,6 +117,12 @@ describe('weekly word: the board', () => {
 		assert.ok(board.description!.endsWith('**Questions asked: 3**\n\n**Yes**\nIs it undead?\nIs it a king?\n\n**No**\nIs it alive?'));
 		assert.equal(board.footer!.text, 'Score: Guild 3, Botty 1');
 		assert.ok(!JSON.stringify(board).includes('Lich'));
+	});
+
+	it('should only mention a daily limit when there is one', () => {
+		assert.ok(lines.announcement('item', 1).includes('here in chat, one each per day.'));
+		assert.ok(!lines.announcement('item', 0).includes('per day'));
+		assert.ok(!lines.name(0).includes('today'));
 	});
 
 	it('should show the word and who named it at the end', () => {

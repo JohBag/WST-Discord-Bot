@@ -1,4 +1,5 @@
 import { EmbedBuilder, escapeMarkdown } from 'discord.js';
+import { config } from '../../core/config.js';
 import { answers } from './store.js';
 import type { GameStore, Round } from './store.js';
 import { answerNames, lines, title } from './text.js';
@@ -14,7 +15,7 @@ export function boardEmbed(store: GameStore, word: Word): EmbedBuilder {
 	const round = store.round!;
 	const { ended } = round;
 	const label = ended ? word.answer : word.category[0].toUpperCase() + word.category.slice(1);
-	const head = !ended ? lines.announcement(word.category)
+	const head = !ended ? lines.announcement(word.category, config.weeklyWord.questionsPerDay)
 		: ended.winner ? lines.named(ended.winner, word.answer, round.questions.length)
 		: lines.notNamed(word.answer);
 	return new EmbedBuilder()

@@ -69,7 +69,7 @@ export interface Config {
 		channelId: string;
 		// The Claude model that sorts and answers the questions
 		model: string;
-		// Questions each member may ask a day
+		// Questions each member may ask a day, or 0 for no limit
 		questionsPerDay: number;
 		// The word list in config/, without .json. A test bot has its own, so testing spoils nothing
 		wordList: string;

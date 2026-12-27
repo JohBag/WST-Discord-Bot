@@ -98,8 +98,9 @@ function day(ms: number): string {
 	return `${year}-${month}-${day}`;
 }
 
-export function hasAskedToday(round: Round, userId: string, now: number, perDay = 1): boolean {
-	return round.questions.filter(q => q.userId === userId && day(q.at) === day(now)).length >= perDay;
+// Whether a member has used up the day's questions. 0 a day means no limit
+export function hasAskedToday(round: Round, userId: string, now: number, perDay: number): boolean {
+	return perDay > 0 && round.questions.filter(q => q.userId === userId && day(q.at) === day(now)).length >= perDay;
 }
 
 // Midnight, or the next word when the week ends then
