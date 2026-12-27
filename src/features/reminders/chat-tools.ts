@@ -25,6 +25,9 @@ export interface Asker {
 	username: string;
 	member: GuildMember | null;
 	messageId?: string;
+	// What the message said, and when it was sent
+	content?: string;
+	sentAt?: number;
 }
 
 // The people who spoke to Botty in the recent messages the model sees, newest first. Each reminder
@@ -49,6 +52,8 @@ export async function askersFor(trigger: DiscordMessage | ChatInputCommandIntera
 		username: m.author.username,
 		member: m.member,
 		messageId: m.id,
+		content: m.cleanContent,
+		sentAt: m.createdTimestamp,
 	}));
 }
 

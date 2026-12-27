@@ -60,5 +60,11 @@
 			"event": 120
 		},
 		"reminderMinutes": 60
+	},
+	"weeklyWord": {
+		"channelId": "",
+		"model": "claude-sonnet-5-5",
+		"questionsPerDay": 1,
+		"wordList": "weekly-words"
 	}
 }

@@ -97,3 +97,37 @@ export async function generateClaudeReply(request: ReplyRequest): Promise<ChatRe
 		},
 	};
 }
+
+// A channel's replies wait for this, so it gives up long before the SDK's 10 minutes
+const choiceTimeoutMs = 20 * 1000;
+
+export interface ChoiceRequest {
+	model: string;
+	systemPrompt: string;
+	text: string;
+	// JSON Schema of the object to return
+	schema: Record<string, unknown>;
+}
+
+// Has the model fill in a small form instead of writing a reply. Enum values can come back with other
+// capitals, so the caller still checks them. Errors never carry what the model wrote or was told
+export async function generateChoice(request: ChoiceRequest): Promise<Record<string, unknown>> {
+	const response = await getClient().messages.create({
+		model: request.model,
+		// Thinking counts towards this
+		max_tokens: maxTokens * 2,
+		system: request.systemPrompt,
+		messages: [{ role: 'user', content: request.text }],
+		thinking: { type: 'between_tools' },
+		output_config: { effort: 'low', format: { type: 'json_schema', schema: request.schema } },
+	}, { timeout: choiceTimeoutMs, maxRetries: 1 });
+	// A refusal or a cut-off answer doesn't follow the schema
+	if (response.stop_reason !== 'end_turn') {
+		throw new Error(`the model stopped early (${response.stop_reason})`);
+	}
+	try {
+		return JSON.parse(response.content.map(block => block.type === 'text' ? block.text : '').join(''));
+	} catch {
+		throw new Error('the model returned something else than JSON');
+	}
+}

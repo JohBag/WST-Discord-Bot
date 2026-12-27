@@ -63,6 +63,17 @@ export interface Config {
 		// How long before the start the reminder pings everyone signed up
 		reminderMinutes: number;
 	};
+	// The weekly guessing game (docs/weekly-word.md)
+	weeklyWord: {
+		// Where it's played. Empty turns it off
+		channelId: string;
+		// The Claude model that sorts and answers the questions
+		model: string;
+		// Questions each member may ask a day
+		questionsPerDay: number;
+		// The word list in config/, without .json. A test bot has its own, so testing spoils nothing
+		wordList: string;
+	};
 	prompt: string;
 }
 

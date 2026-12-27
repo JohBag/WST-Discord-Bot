@@ -22,6 +22,8 @@ const remoteCommands = {
 const localCommands = {
 	// Copies the git-ignored music folder; existing files on the VM are overwritten, none are deleted
 	music: () => spawnSync('scp', ['-o', 'LogLevel=ERROR', '-r', 'music', `${host}:wst/`], { stdio: 'inherit' }),
+	// Copies the guessing game's git-ignored word list, without showing it. It's read again for every question
+	words: () => spawnSync('scp', ['-o', 'LogLevel=ERROR', 'config/weekly-words.json', `${host}:wst/config/`], { stdio: 'inherit' }),
 	// Saves recent conversations Botty replied to into eval/, for npm run compare. Reading the guild
 	// needs the production bot's token, so the export runs on the VM and the file is copied back.
 	chats: () => {

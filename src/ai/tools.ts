@@ -10,20 +10,37 @@ export interface ToolDefinition {
 	};
 }
 
-// All tools, none, or the named ones
+// All tools that are always there, none, or the named ones. The guessing game's is only offered by
+// name, while a word is on
 export function selectTools(allowed: boolean | string[]): ToolDefinition[] {
-	return allowed === true ? tools : allowed === false ? [] : tools.filter(tool => allowed.includes(tool.name));
+	return allowed === true ? tools.filter(tool => tool.name !== wordTool) : allowed === false ? [] : tools.filter(tool => allowed.includes(tool.name));
 }
 
+export const wordTool = 'ask_about_word';
 export const reminderTools = ['set_reminder', 'list_reminders', 'cancel_reminder'];
 
-// Who asked, for the reminder tools: several people may have pinged Botty in the messages one reply answers
+// Who asked, for the reminder and guessing game tools: several people may have pinged Botty in the messages one reply answers
 const asker = {
 	type: 'string',
 	description: 'The name of the person asking, exactly as written before their message.',
 };
 
 export const tools: ToolDefinition[] = [
+	{
+		name: wordTool,
+		description: 'Passes on a question about the secret of the guessing game, or a guess, and posts the answer. Call it once for each person who asked one you haven\'t answered yet.',
+		parameters: {
+			type: 'object',
+			properties: {
+				asker,
+				question: {
+					type: 'string',
+					description: 'What they asked, in their own words. Leave out anything not about the secret, and don\'t improve or correct it.',
+				},
+			},
+			required: ['asker', 'question'],
+		},
+	},
 	{
 		name: 'generate_picture',
 		description: 'Generates a picture based on the given prompt.',

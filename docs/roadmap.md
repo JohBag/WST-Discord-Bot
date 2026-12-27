@@ -3,6 +3,12 @@
 What's built, what's parked and why. Newest first. This repo is public: describe situations, never
 quote guild members or name them.
 
+## 2026-12-27: Guess the Word
+
+A weekly guessing game: Botty picks something from Warcraft every Monday, and members ask him yes/no
+questions about it in chat, one a day each. The rules, how the word is kept safe and what was left out
+are in `docs/weekly-word.md`. Built, not deployed.
+
 ## 2026-11-17: Reminders
 
 Members ask Botty to remind them of something later, with `/remind` or in chat, and list or cancel

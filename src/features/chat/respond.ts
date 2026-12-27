@@ -11,8 +11,10 @@ import { generateReply } from '../../ai/chat.js';
 import { generateImage } from '../../ai/gemini.js';
 import { createVote } from '../votes/votes.js';
 import { askersFor, reminderTools } from '../reminders/chat-tools.js';
-import { reminderTools as reminderToolNames, selectTools } from '../../ai/tools.js';
+import { askAboutWord, gameNote, isPlayedIn, looksLikeAnswer } from '../weekly-word/game.js';
+import { reminderTools as reminderToolNames, selectTools, wordTool } from '../../ai/tools.js';
 import Message from '../../core/message.js';
+import { lines as gameLines } from '../weekly-word/text.js';
 import type { Message as DiscordMessage, ChatInputCommandInteraction, SendableChannels } from 'discord.js';
 
 type Trigger = DiscordMessage | ChatInputCommandInteraction;
@@ -47,9 +49,14 @@ async function reply(trigger: Trigger, reason: ReplyReason): Promise<number> {
 
 		const model = config.models.text;
 		const webSearch = config.chat.webSearch;
-		const systemPrompt = buildSystemPrompt(config.prompt, reason, webSearch);
+		const note = reason === 'direct' ? gameNote(trigger.channelId!) : '';
+		const systemPrompt = [buildSystemPrompt(config.prompt, reason, webSearch), note].filter(Boolean).join('\n\n');
 		// Joining in uninvited, Botty could act on an earlier request with the rights of whoever spoke last
-		const tools = reason === 'random' ? selectTools(true).map(t => t.name).filter(name => !reminderToolNames.includes(name)) : true;
+		// Asked just before the deadline still counts
+		const playing = reason === 'direct' && isPlayedIn(trigger.channelId!, trigger.createdTimestamp);
+		const always = selectTools(true).map(t => t.name);
+		const tools = reason === 'random' ? always.filter(name => !reminderToolNames.includes(name))
+			: playing ? [...always, wordTool] : always;
 		const response = await generateReply({ model, systemPrompt, conversation, tools, webSearch });
 		if (response.usage.searches > 0) {
 			log(`Searched the web ${response.usage.searches} time(s)`);
@@ -62,7 +69,10 @@ async function reply(trigger: Trigger, reason: ReplyReason): Promise<number> {
 			const functionCall = response.toolCalls[0]; // Assuming one function call
 			const args = functionCall.args;
 			log("Calling function: " + functionCall.name);
-			log("Args: " + JSON.stringify(args));
+			// A guess at the secret stays out of the log
+			if (functionCall.name !== wordTool) {
+				log("Args: " + JSON.stringify(args));
+			}
 
 			switch (functionCall.name) {
 				case 'generate_picture':
@@ -80,6 +90,11 @@ async function reply(trigger: Trigger, reason: ReplyReason): Promise<number> {
 					message = reminderTools(calls, await askersFor(trigger, seenUntil), trigger);
 					break;
 				}
+				case wordTool: {
+					const calls = response.toolCalls.filter(call => call.name === wordTool);
+					message = await askAboutWord(calls, await askersFor(trigger, seenUntil), trigger.client);
+					break;
+				}
 				default:
 					log.warn(`Unknown function: ${functionCall.name}`);
 					break;
@@ -88,7 +103,8 @@ async function reply(trigger: Trigger, reason: ReplyReason): Promise<number> {
 			if (!response.text) {
 				throw new Error('No text in response');
 			}
-			message.addText(response.text);
+			// Botty's earlier answers in the game are in the chat he reads, so he could make one up
+			message.addText(playing && looksLikeAnswer(response.text) ? gameLines.failed : response.text);
 		}
 		const sent = await message.send(channel);
 		rememberReply(sent.map(m => m.id), seenUntil);

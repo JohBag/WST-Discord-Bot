@@ -12,6 +12,9 @@ characters.json
 events.json
 event-series.json
 reminders.json
+weekly-words.json
+weekly-words-test.json
+weekly-word.json
 log.txt
 
 debug_output.pcm
