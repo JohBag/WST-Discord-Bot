@@ -1,5 +1,6 @@
 import { config } from '../../core/config.js';
 import { load } from '../../core/storage.js';
+import { exampleGuess } from './text.js';
 
 // The words for the weekly guessing game, in the git-ignored config/weekly-words.json: the repo is
 // public, so members could read them here. Never log a word or put one in an error
@@ -33,8 +34,9 @@ function isWord(word: any): word is Word {
 		&& Array.isArray(word.accepted) && Array.isArray(word.facts);
 }
 
+// The words that can still be picked
 export function unusedWords(words: Word[], used: string[]): Word[] {
-	return words.filter(word => !used.includes(word.id));
+	return words.filter(word => !used.includes(word.id) && !isNamed(word, exampleGuess));
 }
 
 // Ignores case, accents, punctuation, a leading article and a plural s

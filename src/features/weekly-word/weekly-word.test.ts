@@ -112,6 +112,11 @@ describe('weekly word: names', () => {
 		assert.equal(isNamed(word, guessedName('is it bigger than the lich king?', ['botty'])), false);
 	});
 
+	it('should never pick the example from the announcement', () => {
+		assert.ok(lines.announcement(1).includes('"Is it Hogger?"'));
+		assert.deepEqual(unusedWords([word, { ...word, id: 'w2', answer: 'Hogger', accepted: [] }], []).map(w => w.id), ['w1']);
+	});
+
 	it('should not repeat a word', () => {
 		assert.deepEqual(unusedWords([word, { ...word, id: 'w2' }], ['w1']).map(w => w.id), ['w2']);
 	});

@@ -255,6 +255,9 @@ export async function keepTime(client: Client, now = Date.now()): Promise<void> 
 		current.usedWords.push(word.id);
 		saveGame(current);
 		log(`Weekly word: started the week of ${week.key}`);
+		if (left.length - 1 === wordsLeftWarning) {
+			await tellOwner(client, lines.wordsLeft(wordsLeftWarning));
+		}
 	}
 	if (current.round && !findWord(current.round)) {
 		warnOnce('this week\'s word isn\'t in the list any more, so the game is off');
@@ -277,6 +280,17 @@ async function catchUp(client: Client, round: Round | undefined, now: number): P
 	}
 	if (round.boardStale && !await updateBoard(client)) {
 		retryAt = now + retryMs;
+	}
+}
+
+// A direct message to whoever owns the bot's Discord application, so nobody's ID is in the repo
+async function tellOwner(client: Client, text: string): Promise<void> {
+	try {
+		const owner = (await client.application!.fetch()).owner;
+		const user = owner && 'ownerId' in owner ? await client.users.fetch(owner.ownerId!) : owner;
+		await user!.send(text);
+	} catch (error) {
+		log.warn(`Weekly word: couldn't message the owner: ${error}`);
 	}
 }
 

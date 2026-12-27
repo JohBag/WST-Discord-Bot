@@ -78,8 +78,9 @@ looks like theirs. Each message counts once.
 - Each has a category (for the step that answers, never shown), its accepted names and a fact sheet of about 15 facts, checked against a WoW
   wiki. The answers come from the sheet first, since the model gets details wrong from memory.
 - `config/weekly-words.json`, 12 words to start with (12 weeks). Copied to the VM with
-  `npm run vm -- words`. Picked at random, never repeated. When two are left, Botty logs a warning.
-  With none left no new game starts.
+  `npm run vm -- words`. Picked at random, never repeated. The announcement's example (Hogger) is
+  never picked. When two are left after the current one, Botty sends the bot's owner a direct message. With
+  none left no new game starts. New words need new IDs, and a check against the old ones.
 - Test reports and handovers don't name the words, so whoever runs the bot can play later.
 
 ## Build
