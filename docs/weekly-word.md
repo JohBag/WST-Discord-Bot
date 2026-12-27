@@ -1,6 +1,6 @@
 # Guess the Word
 
-Status: built 2026-12-27, not deployed.
+Status: live from Monday 2026-12-28.
 
 A weekly guessing game in the channel where Botty chats freely. He picks something from Warcraft, and
 members ask him yes/no questions about it in chat until someone names it.

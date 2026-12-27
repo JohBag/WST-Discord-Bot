@@ -7,7 +7,7 @@ quote guild members or name them.
 
 A weekly guessing game: Botty picks something from Warcraft every Monday, and members ask him yes/no
 questions about it in chat, one a day each. The rules, how the word is kept safe and what was left out
-are in `docs/weekly-word.md`. Built, not deployed.
+are in `docs/weekly-word.md`. Live from Monday 2026-12-28.
 
 ## 2026-11-17: Reminders
 
