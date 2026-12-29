@@ -2,7 +2,7 @@ import { config } from '../../core/config.js';
 import log from '../../core/log.js';
 import getConversation, { rememberReply } from './conversation.js';
 import type { Conversation } from './conversation.js';
-import shouldRespond, { isAddressed } from './should-respond.js';
+import shouldRespond, { isMentionedByName, isPinged } from './should-respond.js';
 import { pickDirected } from './directed.js';
 import getChannelSettings from './channel-settings.js';
 import { buildSystemPrompt, sharedChannelNote } from './situation.js';
@@ -34,7 +34,7 @@ export default async function respond(trigger: Trigger): Promise<void> {
 		return;
 	}
 	// Someone asked, so a reply is coming either way. Otherwise typing shows once it starts
-	if (reason === 'direct' && (!('author' in trigger) || isAddressed(trigger))) {
+	if (reason === 'direct' && (!('author' in trigger) || isPinged(trigger))) {
 		(trigger.channel as SendableChannels).sendTyping().catch(() => {});
 	}
 	await queue.add(trigger.channelId!, trigger, reason);
@@ -55,11 +55,10 @@ async function reply(trigger: Trigger, reason: ReplyReason): Promise<number> {
 	}
 	// Asked just before the deadline still counts
 	const playing = reason === 'direct' && isPlayedIn(channelId, trigger.createdTimestamp);
-	const isShared = reason === 'direct' && 'author' in trigger && getChannelSettings(channelId).reactChance === 1;
-	const picked = isShared ? [...read.addressed, ...await findDirected(read, playing)].sort((a, b) => a - b) : undefined;
+	const picked = reason === 'direct' && 'author' in trigger ? [...read.pinged, ...await findDirected(read, playing)].sort((a, b) => a - b) : undefined;
 	if (picked?.length === 0) {
 		seen.set(channelId, seenUntil);
-		log('Not responding: the members are talking to each other');
+		log('Not responding: nothing new was meant for the bot');
 		return seenUntil;
 	}
 
@@ -133,8 +132,7 @@ async function reply(trigger: Trigger, reason: ReplyReason): Promise<number> {
 	}
 }
 
-// The new messages meant for the bot that don't name it. None when that can't be told: whoever wants
-// an answer can say its name
+// The new messages meant for the bot that don't ping it. When that can't be told, only those that name it
 async function findDirected(read: Conversation, playing: boolean): Promise<number[]> {
 	if (read.overheard.length === 0) {
 		return [];
@@ -143,7 +141,7 @@ async function findDirected(read: Conversation, playing: boolean): Promise<numbe
 		return await pickDirected(read.messages, read.overheard, playing);
 	} catch (error) {
 		log.warn(`Couldn't tell who the messages were for: ${error}`);
-		return [];
+		return read.overheard.filter(i => isMentionedByName(read.messages[i].content));
 	}
 }
 

@@ -9,7 +9,9 @@ In the channel where Botty answers without being named (`reactChance` 1), he ans
 message. Once members met there to plan the guessing game, he commented on each remark they made to
 each other.
 
-- **Naming, pinging or replying to him always gets an answer**, as before.
+- **Pinging or replying to him always gets an answer**, as before.
+- **Saying his name gets an answer when it's said to him**, in every channel. Members often talk about
+  him by name, such as when a new feature is announced, and he used to answer that too.
 - **Other messages are checked first** (`features/chat/directed.ts`): one short model call reads the last
   15 messages and picks the new ones that are meant for him. Questions to the game, questions only he
   can answer and members carrying on a conversation with him count. Theories, reactions, emoji and
@@ -17,7 +19,7 @@ each other.
 - **He's told which messages he's replying to**, so he doesn't comment on the rest. In the game, only
   those can use up a question.
 - **He only shows "is typing" once he's going to answer.** If the check fails, he answers those who named
-  him and leaves the rest.
+  or pinged him and leaves the rest.
 - Tried on the first two days of the game: 44 replies instead of 94, and every question to the game
   was still answered.
 

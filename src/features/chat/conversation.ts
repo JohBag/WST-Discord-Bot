@@ -6,7 +6,7 @@ import { describeMessage, findImages, quote } from './describe.js';
 import type { MessageParts } from './describe.js';
 import { downloadImage } from './images.js';
 import getChannelSettings from './channel-settings.js';
-import { isAddressed, isToBot } from './should-respond.js';
+import { isPinged, isToBot } from './should-respond.js';
 import type { ChatMessage } from '../../ai/conversation.js';
 import type { ReplyReason } from './situation.js';
 
@@ -23,8 +23,8 @@ export interface Conversation {
 	// The Discord IDs of the messages, in the same order
 	ids: string[];
 	// Where the messages are that came since the bot last looked and could be meant for it: those that
-	// name, ping or reply to it, and the rest that aren't aimed at someone else
-	addressed: number[];
+	// ping or reply to it, and those that name it or were written where it answers without being named
+	pinged: number[];
 	overheard: number[];
 }
 
@@ -63,8 +63,8 @@ export default async function getConversation(interaction: Message, reason: Repl
 		messages: await formatConversation(messages),
 		seenUntil,
 		ids: oldestFirst.map(read => read.id),
-		addressed: candidates.filter(i => isAddressed(oldestFirst[i].message)),
-		overheard: candidates.filter(i => !isAddressed(oldestFirst[i].message)),
+		pinged: candidates.filter(i => isPinged(oldestFirst[i].message)),
+		overheard: candidates.filter(i => !isPinged(oldestFirst[i].message)),
 	};
 }
 

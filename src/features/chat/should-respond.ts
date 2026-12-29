@@ -19,7 +19,7 @@ export default function shouldRespond(interaction: Message | ChatInputCommandInt
 	}
 
 	if (isAddressed(interaction)) {
-		log('Responding to mention');
+		log('Pinged, named or replied to');
 		return 'direct';
 	}
 
@@ -41,9 +41,14 @@ export default function shouldRespond(interaction: Message | ChatInputCommandInt
 	return null;
 }
 
-// Pinged, named, or replied to. Replying to one of the bot's messages is talking to it, whether or not the reply pings
-export function isAddressed(message: Message): boolean {
-	return hasBotMention(message.mentions) || isMentionedByName(message.content) || message.mentions.repliedUser?.id === secrets.discord.appId;
+// Pinged or replied to, which is always meant for the bot, whether or not the reply pings
+export function isPinged(message: Message): boolean {
+	return hasBotMention(message.mentions) || message.mentions.repliedUser?.id === secrets.discord.appId;
+}
+
+// Or named, which can also be talking about it. That's decided from the conversation, just before replying
+function isAddressed(message: Message): boolean {
+	return isPinged(message) || isMentionedByName(message.content);
 }
 
 function isForSomeoneElseThanBot(message: Message): boolean {
