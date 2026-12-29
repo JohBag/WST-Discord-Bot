@@ -83,7 +83,9 @@ async function reply(trigger: Trigger, reason: ReplyReason): Promise<number> {
 		const always = selectTools(true).map(t => t.name);
 		const tools = reason === 'random' ? always.filter(name => !reminderToolNames.includes(name))
 			: playing ? [...always, wordTool] : always;
-		const response = await generateReply({ model, systemPrompt, conversation, tools, webSearch });
+		const response = await generateReply({ model, systemPrompt, stablePrompt: config.prompt.trim(), conversation, tools, webSearch });
+		const { inputTokens, cachedTokens = 0, cacheWriteTokens = 0, outputTokens } = response.usage;
+		log(`Tokens: ${inputTokens} in, ${cachedTokens} from the cache, ${cacheWriteTokens} to the cache, ${outputTokens} out`);
 		if (response.usage.searches > 0) {
 			log(`Searched the web ${response.usage.searches} time(s)`);
 		}

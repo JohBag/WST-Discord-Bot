@@ -61,6 +61,18 @@ export function toClaudeMessages(conversation: ChatMessage[]): ClaudeMessage[] {
 	return messages;
 }
 
+// Everything up to the marker is cached, which covers the tools too: they come before the system prompt
+export function systemBlocks(systemPrompt: string, stablePrompt?: string): string | Anthropic.Messages.TextBlockParam[] {
+	if (!stablePrompt || !systemPrompt.startsWith(stablePrompt)) {
+		return systemPrompt;
+	}
+	const rest = systemPrompt.slice(stablePrompt.length).trim();
+	return [
+		{ type: 'text', text: stablePrompt, cache_control: { type: 'ephemeral' } },
+		...rest ? [{ type: 'text' as const, text: rest }] : [],
+	];
+}
+
 export async function generateClaudeReply(request: ReplyRequest): Promise<ChatReply> {
 	const messages = toClaudeMessages(request.conversation);
 	if (messages.length === 0) {
@@ -78,7 +90,7 @@ export async function generateClaudeReply(request: ReplyRequest): Promise<ChatRe
 	const response = await getClient().messages.create({
 		model: request.model,
 		max_tokens: maxTokens,
-		system: request.systemPrompt,
+		system: systemBlocks(request.systemPrompt, request.stablePrompt),
 		messages,
 		tools: allowedTools.length > 0 ? allowedTools : undefined,
 	});
@@ -92,6 +104,8 @@ export async function generateClaudeReply(request: ReplyRequest): Promise<ChatRe
 			: []),
 		usage: {
 			inputTokens: response.usage.input_tokens,
+			cachedTokens: response.usage.cache_read_input_tokens ?? 0,
+			cacheWriteTokens: response.usage.cache_creation_input_tokens ?? 0,
 			outputTokens: response.usage.output_tokens,
 			searches: response.usage.server_tool_use?.web_search_requests ?? 0,
 		},
@@ -121,7 +135,8 @@ export async function generateChoice(request: ChoiceRequest): Promise<Record<str
 		max_tokens: maxTokens * 2,
 		system: request.systemPrompt,
 		messages: [{ role: 'user', content: request.text }],
-		thinking: { type: 'between_tools' },
+		// Turns thinking off on Sonnet 5.5, the only model that takes it. Low effort keeps it short on the rest
+		thinking: request.model === 'claude-sonnet-5-5' ? { type: 'between_tools' } : undefined,
 		output_config: { effort: 'low', format: { type: 'json_schema', schema: request.schema } },
 	}, { timeout: request.timeoutMs ?? choiceTimeoutMs, maxRetries: request.retries ?? 1 });
 	// A refusal or a cut-off answer doesn't follow the schema

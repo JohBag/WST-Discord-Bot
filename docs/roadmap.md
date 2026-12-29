@@ -3,6 +3,21 @@
 What's built, what's parked and why. Newest first. This repo is public: describe situations, never
 quote guild members or name them.
 
+## 2026-12-29: What a reply costs
+
+- **The part of a chat reply that's always the same is cached** (the tools and `prompt.txt`, about 5,000 of
+  6,700 tokens). Within five minutes of the last reply it costs a twentieth. Anything that changes, such as
+  the time, has to come after it in the system prompt. The log shows the tokens of every reply.
+- **The check for who a message is meant for runs on Haiku 5.5** (`chat.directedModel`): 66 and 68 of 73 real
+  messages right, against 69 on Sonnet 5.5, with no question to the guessing game missed.
+- Expected on the busiest day so far: about $0.70 instead of $1.90.
+
+### Not doing
+
+- **A shorter history.** 50 messages are under 2,000 tokens, so it would save little and lose context.
+- **A cheaper model for the replies or for the guessing game's answers.** The game's checks run a few dozen
+  times a day at most, and a wrong answer spoils a week.
+
 ## 2026-12-29: Answering in English
 
 Botty used to answer in the language he was written to. He now answers in English whatever the message is

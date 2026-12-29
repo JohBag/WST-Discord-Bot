@@ -28,6 +28,8 @@ npm run deploy-commands / delete-commands   # Register or remove slash commands 
 npm run compare   # Reply to the conversations in eval/conversations/ with each variant in eval/variants.json, write a blind comparison page to eval/results/
 ```
 
+Anything that calls a model with an API key costs real money, `npm run compare` and test scripts included. Ask before running it, with an estimate. Test prompts on a Claude subscription instead: `claude -p` with `ANTHROPIC_API_KEY` unset.
+
 ## Layout
 
 All source is in `src/` and compiles to `dist/` with the same structure (`src/bot.ts` becomes `dist/bot.js`, which pm2 runs). Tests sit next to the code they cover as `*.test.ts`.

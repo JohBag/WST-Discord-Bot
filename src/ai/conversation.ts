@@ -30,7 +30,11 @@ export interface ChatReply {
 	text: string;
 	toolCalls: ToolCall[];
 	usage: {
+		// Without the cached ones, which cost a fraction
 		inputTokens: number;
+		// Read from the cache, and written to it for the next replies
+		cachedTokens?: number;
+		cacheWriteTokens?: number;
 		outputTokens: number;
 		// Web searches made while writing the reply
 		searches: number;
@@ -40,6 +44,9 @@ export interface ChatReply {
 export interface ReplyRequest {
 	model: string;
 	systemPrompt: string;
+	// How the system prompt starts when that part is the same in every reply. Claude keeps it and the
+	// tools ready for a few minutes, so a busy chat doesn't pay for them again each time
+	stablePrompt?: string;
 	// Oldest first
 	conversation: ChatMessage[];
 	// Whether the model may call the bot's tools (pictures, votes, reminders), or which of them

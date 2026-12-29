@@ -1,11 +1,28 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { toClaudeMessages } from './claude.js';
+import { systemBlocks, toClaudeMessages } from './claude.js';
+import { buildSystemPrompt } from '../features/chat/situation.js';
 import { describePause } from './conversation.js';
 import type { ChatMessage } from './conversation.js';
 
 const user = (author: string, content: string): ChatMessage => ({ author, content, fromBot: false });
 const bot = (content: string): ChatMessage => ({ author: 'Botty', content, fromBot: true });
+
+describe('systemBlocks', () => {
+	it('should cache the part that never changes and nothing after it', () => {
+		const at = (now: number) => systemBlocks(buildSystemPrompt('You are Botty.\n', 'direct', true, now), 'You are Botty.') as { text: string; cache_control?: unknown }[];
+		const [first, second] = [at(Date.UTC(2026, 11, 29, 12, 0)), at(Date.UTC(2026, 11, 29, 12, 1))];
+		assert.deepEqual(first[0], { type: 'text', text: 'You are Botty.', cache_control: { type: 'ephemeral' } });
+		assert.deepEqual(first[0], second[0]);
+		assert.equal(first[1].cache_control, undefined);
+		assert.notEqual(first[1].text, second[1].text);
+	});
+
+	it('should send the prompt as it is when its start isn\'t the given one', () => {
+		assert.equal(systemBlocks('Hello', 'Other'), 'Hello');
+		assert.equal(systemBlocks('Hello'), 'Hello');
+	});
+});
 
 describe('toClaudeMessages', () => {
 	it('should prefix other people with their name but not the bot', () => {
