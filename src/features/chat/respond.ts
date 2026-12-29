@@ -1,8 +1,7 @@
 import { config } from '../../core/config.js';
 import log from '../../core/log.js';
 import getConversation, { rememberReply } from './conversation.js';
-import type { Conversation } from './conversation.js';
-import shouldRespond, { isMentionedByName, isPinged } from './should-respond.js';
+import shouldRespond, { isPinged } from './should-respond.js';
 import { pickDirected } from './directed.js';
 import getChannelSettings from './channel-settings.js';
 import { buildSystemPrompt, sharedChannelNote } from './situation.js';
@@ -37,8 +36,15 @@ export default async function respond(trigger: Trigger): Promise<void> {
 	if (reason === 'direct' && (!('author' in trigger) || isPinged(trigger))) {
 		(trigger.channel as SendableChannels).sendTyping().catch(() => {});
 	}
+	if (!('author' in trigger)) {
+		askedFor.add(trigger.channelId!);
+	}
 	await queue.add(trigger.channelId!, trigger, reason);
 }
+
+// Channels where someone used /reply that hasn't been answered yet. Kept apart from the queue, where a
+// later message can take its place
+const askedFor = new Set<string>();
 
 // The newest message dealt with in each channel, answered or left alone. A failed reply doesn't count
 const seen = new Map<string, number>();
@@ -55,7 +61,9 @@ async function reply(trigger: Trigger, reason: ReplyReason): Promise<number> {
 	}
 	// Asked just before the deadline still counts
 	const playing = reason === 'direct' && isPlayedIn(channelId, trigger.createdTimestamp);
-	const picked = reason === 'direct' && 'author' in trigger ? [...read.pinged, ...await findDirected(read, playing)].sort((a, b) => a - b) : undefined;
+	// Asked for with /reply, he answers whatever was said
+	const isAskedFor = askedFor.delete(channelId);
+	const picked = reason === 'direct' && !isAskedFor ? [...read.pinged, ...await pickDirected(read.messages, read.overheard, playing)].sort((a, b) => a - b) : undefined;
 	if (picked?.length === 0) {
 		seen.set(channelId, seenUntil);
 		log('Not responding: nothing new was meant for the bot');
@@ -103,7 +111,7 @@ async function reply(trigger: Trigger, reason: ReplyReason): Promise<number> {
 				case 'list_reminders':
 				case 'cancel_reminder': {
 					const calls = response.toolCalls.filter(call => reminderToolNames.includes(call.name));
-					message = reminderTools(calls, await askersFor(trigger, seenUntil), trigger);
+					message = reminderTools(calls, whoAsked(await askersFor(trigger, seenUntil), picked?.map(i => read.ids[i])), trigger);
 					break;
 				}
 				case wordTool: {
@@ -132,21 +140,8 @@ async function reply(trigger: Trigger, reason: ReplyReason): Promise<number> {
 	}
 }
 
-// The new messages meant for the bot that don't ping it. When that can't be told, only those that name it
-async function findDirected(read: Conversation, playing: boolean): Promise<number[]> {
-	if (read.overheard.length === 0) {
-		return [];
-	}
-	try {
-		return await pickDirected(read.messages, read.overheard, playing);
-	} catch (error) {
-		log.warn(`Couldn't tell who the messages were for: ${error}`);
-		return read.overheard.filter(i => isMentionedByName(read.messages[i].content));
-	}
-}
-
-// Only those the reply is for can use up a question in the game, so a theory shared with the others
-// doesn't. Their earlier messages count too: "yes" can answer whether something was a question
+// Only those the reply is for can set a reminder or use up a question in the game, so a theory shared
+// with the others doesn't. Their earlier messages count too: "yes" can answer whether something was a question
 export function whoAsked(askers: Asker[], messageIds: string[] | undefined): Asker[] {
 	if (!messageIds) {
 		return askers;

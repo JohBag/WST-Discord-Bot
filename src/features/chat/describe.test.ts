@@ -14,6 +14,7 @@ describe('describeMessage', () => {
 
 	it('should describe a picture without text', () => {
 		assert.equal(describeMessage(parts({ attachments: [picture()] })), '[picture]');
+		assert.equal(describeMessage(parts({ stickers: 1 })), '[sticker]');
 	});
 
 	it('should show a link preview\'s title and description', () => {

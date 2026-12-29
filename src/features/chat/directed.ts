@@ -1,5 +1,6 @@
 import { generateChoice } from '../../ai/claude.js';
 import { config } from '../../core/config.js';
+import log from '../../core/log.js';
 import { formatMessage } from '../../ai/conversation.js';
 import type { ChatMessage } from '../../ai/conversation.js';
 import { isMentionedByName } from './should-respond.js';
@@ -48,27 +49,34 @@ You get the conversation. Lines from "Botty" are his. The messages to decide on 
 export function transcript(conversation: ChatMessage[], candidates: number[]): string {
 	const from = Math.max(0, Math.min(conversation.length - contextMessages, ...candidates));
 	return conversation.slice(from).map((message, i) => {
-		const line = shorten((message.fromBot ? `Botty: ${message.content}` : formatMessage(message)).replace(/\s+/g, ' '));
+		const line = (message.fromBot ? `Botty: ${message.content}` : formatMessage(message)).replace(/\s+/g, ' ');
 		const number = candidates.indexOf(from + i) + 1;
-		return number > 0 ? `[${number}] ${line}` : line;
+		// One to decide on is shown whole, since it may only turn to Botty halfway through
+		return number > 0 ? `[${number}] ${line}` : shorten(line);
 	}).join('\n');
 }
 
-// Keeps both ends, since a long message often ends with its question
 function shorten(line: string): string {
-	const half = maxLineLength / 2;
-	return line.length > maxLineLength ? `${line.slice(0, half)} ... ${line.slice(-half)}` : line;
+	return line.length > maxLineLength ? `${line.slice(0, maxLineLength)}...` : line;
 }
 
 // Which of the candidates, given as places in the conversation, are meant for Botty. Those with his name
 // in them are judged apart from the rest: the rules differ, and mixed together both got worse
 export async function pickDirected(conversation: ChatMessage[], candidates: number[], game: boolean): Promise<number[]> {
 	const isNamed = (i: number) => isMentionedByName(conversation[i].content);
+	const named = candidates.filter(isNamed);
+	const unnamed = candidates.filter(i => !isNamed(i));
 	const picked = await Promise.all([
-		pick(conversation, candidates.filter(isNamed), namedInstructions()),
-		pick(conversation, candidates.filter(i => !isNamed(i)), unnamedInstructions(game)),
+		pick(conversation, named, namedInstructions()).catch(error => fallBack(error, named)),
+		pick(conversation, unnamed, unnamedInstructions(game)).catch(error => fallBack(error, [])),
 	]);
 	return picked.flat();
+}
+
+// When a check fails, whoever said his name gets an answer, and the rest can still say it
+function fallBack(error: unknown, picked: number[]): number[] {
+	log.warn(`Couldn't tell who the messages were for: ${error}`);
+	return picked;
 }
 
 async function pick(conversation: ChatMessage[], candidates: number[], systemPrompt: string): Promise<number[]> {

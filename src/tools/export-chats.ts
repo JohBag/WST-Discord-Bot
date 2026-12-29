@@ -80,6 +80,7 @@ async function readableContent(message: APIMessage): Promise<string> {
 async function readMessage(message: APIMessage): Promise<string> {
 	return describeMessage({
 		text: await readableContent(message),
+		stickers: message.sticker_items?.length,
 		attachments: message.attachments.map(attachment => ({ contentType: attachment.content_type, url: attachment.url, size: attachment.size })),
 		embeds: message.embeds.map(embed => ({ type: embed.type, title: embed.title, description: embed.description })),
 	});

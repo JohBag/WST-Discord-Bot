@@ -77,8 +77,10 @@ function hasBotMention(mentions: MessageMentions): boolean {
 	return mentions.users.size > 0 && mentions.users.has(secrets.discord.appId!);
 }
 
+// A link to a channel with the bot's name in it isn't naming the bot
 export function isMentionedByName(content: string): boolean {
-	return config.nicknames.some(name => content.toLowerCase().includes(name));
+	const text = content.toLowerCase().replace(/#\S+/g, '');
+	return config.nicknames.some(name => text.includes(name));
 }
 
 function isRandomResponse(reactChance: number): boolean {

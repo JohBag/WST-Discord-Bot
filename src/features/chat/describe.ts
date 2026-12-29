@@ -4,6 +4,7 @@
 export interface MessageParts {
 	// The text, with mentions and custom emoji already written as names
 	text: string;
+	stickers?: number;
 	attachments: { contentType?: string | null; url: string; size: number }[];
 	embeds: { type?: string; title?: string | null; description?: string | null; imageUrl?: string | null }[];
 }
@@ -16,6 +17,9 @@ const previewLength = 200;
 // Pictures, files and link previews become short notes, since the model only gets the newest few pictures themselves
 export function describeMessage(parts: MessageParts): string {
 	const lines = parts.text.trim() ? [parts.text] : [];
+	if (parts.stickers) {
+		lines.push('[sticker]');
+	}
 	for (const attachment of parts.attachments) {
 		const type = attachment.contentType ?? '';
 		lines.push(type.startsWith('image/') ? '[picture]' : type.startsWith('video/') ? '[video]' : '[file]');

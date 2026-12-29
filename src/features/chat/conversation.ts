@@ -28,6 +28,10 @@ export interface Conversation {
 	overheard: number[];
 }
 
+// How much older than the message that set it off a message can be and still get an answer, so one
+// missed long ago doesn't get a late one
+const maxLateMs = 5 * 60 * 1000;
+
 // What each recent reply had read, as the time of the newest message it saw, by message ID
 const replies = new Map<string, number>();
 const rememberedReplies = 200;
@@ -56,6 +60,7 @@ export default async function getConversation(interaction: Message, reason: Repl
 
 	const oldestFirst = [...messages].reverse();
 	const isNew = (read: ReadMessage) => !isFromBot(read.message)
+		&& interaction.createdTimestamp - read.createdTimestamp <= maxLateMs
 		&& (since === undefined ? read.createdTimestamp >= interaction.createdTimestamp : read.createdTimestamp > since);
 	const { reactChance } = getChannelSettings(interaction.channelId!);
 	const candidates = oldestFirst.flatMap((read, i) => isNew(read) && isToBot(read.message, reactChance) ? [i] : []);
@@ -72,6 +77,7 @@ function readMessage(message: Message): ReadMessage {
 	const parts: MessageParts = {
 		// Discord writes mentions and custom emoji as IDs (<@123>, <:xdd:456>), which mean nothing to the model
 		text: message.cleanContent,
+		stickers: message.stickers.size,
 		attachments: message.attachments.map(attachment => ({ contentType: attachment.contentType, url: attachment.url, size: attachment.size })),
 		embeds: message.embeds.map(embed => ({
 			type: embed.data.type,
