@@ -35,7 +35,7 @@ export const tools: ToolDefinition[] = [
 				asker,
 				question: {
 					type: 'string',
-					description: 'What they asked, in their own words. Leave out anything not about the secret, and don\'t improve or correct it.',
+					description: 'What they asked, in their own words and the language they wrote it in, never translated. Leave out anything not about the secret, and don\'t improve or correct it.',
 				},
 			},
 			required: ['asker', 'question'],

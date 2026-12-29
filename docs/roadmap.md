@@ -3,6 +3,12 @@
 What's built, what's parked and why. Newest first. This repo is public: describe situations, never
 quote guild members or name them.
 
+## 2026-12-29: Answering in English
+
+Botty used to answer in the language he was written to. He now answers in English whatever the message is
+in, and uses another language only for a joke or a bit. He turns down requests to switch himself, without
+tagging whoever made him. Questions in Guess the Word still work in any language.
+
 ## 2026-12-29: Knowing who made him, and passing on feature requests
 
 Botty only saw display names and messages, so he didn't know who made him and guessed people's gender.
@@ -207,8 +213,3 @@ Questions to settle first:
 - Pranks: members will try to make Botty remember things about others (a nickname for someone who
   never agreed to it). He held out against that in chat on 2026-10-29, but stored notes last.
 - Where it lives (git-ignored, like `config/warcraft-logs-posts.json`) and what it costs per reply.
-
-### Language
-
-Botty answers in the language he's written to. Undecided whether that's wanted in a guild that
-mostly talks in English.
