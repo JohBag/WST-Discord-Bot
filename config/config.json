@@ -3,6 +3,7 @@
 	"nicknames": [
 		"botty"
 	],
+	"makerPronouns": "he/him",
 	"models": {
 		"text": "claude-sonnet-5-5",
 		"image": "gemini-nano-banana-2.1"

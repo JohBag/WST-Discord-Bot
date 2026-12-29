@@ -4,6 +4,7 @@ import type { ToolCall } from '../../ai/conversation.js';
 import { config } from '../../core/config.js';
 import log from '../../core/log.js';
 import Message from '../../core/message.js';
+import { getOwner } from '../../core/owner.js';
 import { pickAsker } from '../reminders/chat-tools.js';
 import type { Asker } from '../reminders/chat-tools.js';
 import { boardEmbed } from './board.js';
@@ -283,12 +284,9 @@ async function catchUp(client: Client, round: Round | undefined, now: number): P
 	}
 }
 
-// A direct message to whoever owns the bot's Discord application, so nobody's ID is in the repo
 async function tellOwner(client: Client, text: string): Promise<void> {
 	try {
-		const owner = (await client.application!.fetch()).owner;
-		const user = owner && 'ownerId' in owner ? await client.users.fetch(owner.ownerId!) : owner;
-		await user!.send(text);
+		await (await getOwner(client)).send(text);
 	} catch (error) {
 		log.warn(`Weekly word: couldn't message the owner: ${error}`);
 	}

@@ -3,6 +3,30 @@
 What's built, what's parked and why. Newest first. This repo is public: describe situations, never
 quote guild members or name them.
 
+## 2026-12-29: Knowing who made him, and passing on feature requests
+
+Botty only saw display names and messages, so he didn't know who made him and guessed people's gender.
+
+- **Nobody's gender is guessed.** He says "they" unless someone has told him or the chat makes it clear.
+- **He knows who made him**: whoever owns the bot's Discord application, looked up when he replies, so no
+  name or ID is in the repo. Their pronouns are `makerPronouns` in `config/config.json`. The note is
+  written in code (`features/chat/maker.ts`), so saying "I made you" in chat changes nothing. Known limit:
+  he goes by display names, so a member who takes the same nickname can still pose as them.
+- **He tags them in the channel** when a member asks him for a new feature or a change, or reports
+  something broken. Not for jokes, things he can already do, or something he can see he already tagged them
+  about, and never when he joins a conversation uninvited. The model writes "@maker" and the code turns it
+  into a mention. Ideas members discuss about him, without saying them to him, still get no reply (below).
+- **His chat replies can't ping anyone else**, @everyone and @here included, whatever a member talks
+  him into writing. Channel and role reminders go their own way, with their officer check.
+- **The prompt lists what he can already do**, commands included, so he points people there instead of
+  passing it on. A new command or feature goes on that list too.
+
+### Not doing
+
+- **A daily limit on tags.** The wording comes first. A limit is the next step if he tags too often.
+- **Letting this come from memory** (Parked, below). Memory would be written from chat, so anyone could
+  tell him they made him.
+
 ## 2026-12-29: Staying out of members' conversations
 
 In the channel where Botty answers without being named (`reactChance` 1), he answered nearly every

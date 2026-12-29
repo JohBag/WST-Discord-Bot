@@ -4,6 +4,8 @@ import type { ContextMenuCommandBuilder, InteractionEditReplyOptions, SlashComma
 export interface Config {
 	name: string;
 	nicknames: string[];
+	// How the bot refers to whoever owns its Discord application, such as "they/them"
+	makerPronouns: string;
 	models: {
 		// A claude-* or gemini-* model
 		text: string;

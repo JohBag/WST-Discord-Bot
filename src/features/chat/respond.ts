@@ -6,6 +6,7 @@ import { pickDirected } from './directed.js';
 import getChannelSettings from './channel-settings.js';
 import { buildSystemPrompt, sharedChannelNote } from './situation.js';
 import type { ReplyReason } from './situation.js';
+import { findMaker, makerNote, tagMaker } from './maker.js';
 import { ReplyQueue } from './reply-queue.js';
 import { isAnyoneTyping } from './typing.js';
 import { generateReply } from '../../ai/chat.js';
@@ -76,7 +77,8 @@ async function reply(trigger: Trigger, reason: ReplyReason): Promise<number> {
 		const webSearch = config.chat.webSearch;
 		const note = reason === 'direct' ? gameNote(trigger.channelId!) : '';
 		const situation = picked ? sharedChannelNote(picked.map(i => conversation[i])) : undefined;
-		const systemPrompt = [buildSystemPrompt(config.prompt, reason, webSearch, Date.now(), situation), note].filter(Boolean).join('\n\n');
+		const maker = await findMaker(trigger.guild);
+		const systemPrompt = [buildSystemPrompt(config.prompt, reason, webSearch, Date.now(), situation), maker ? makerNote(maker, reason) : '', note].filter(Boolean).join('\n\n');
 		// Joining in uninvited, Botty could act on an earlier request with the rights of whoever spoke last
 		const always = selectTools(true).map(t => t.name);
 		const tools = reason === 'random' ? always.filter(name => !reminderToolNames.includes(name))
@@ -129,8 +131,13 @@ async function reply(trigger: Trigger, reason: ReplyReason): Promise<number> {
 				throw new Error('No text in response');
 			}
 			// Botty's earlier answers in the game are in the chat he reads, so he could make one up
-			message.addText(playing && looksLikeAnswer(response.text) ? gameLines.failed : response.text);
+			const text = playing && looksLikeAnswer(response.text) ? gameLines.failed : response.text;
+			const canTag = maker && reason === 'direct';
+			message.addText(canTag ? tagMaker(text, maker) : text);
+			message.allowedMentions = { parse: [], users: canTag ? [maker.id] : [] };
 		}
+		// Nobody else gets pinged, whatever a member talks him into writing or putting in a picture
+		message.allowedMentions ??= { parse: [] };
 		const sent = await message.send(channel);
 		rememberReply(sent.map(m => m.id), seenUntil);
 		seen.set(channelId, seenUntil);
