@@ -10,7 +10,7 @@
 	},
 	"chat": {
 		"webSearch": true,
-		"directedModel": "claude-haiku-5-5",
+		"directedModel": "claude-sonnet-5-5",
 		"history": {
 			"minMessages": 10,
 			"maxMessages": 50,
