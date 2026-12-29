@@ -69,7 +69,7 @@ Facts, checked against a wiki. They win over what you remember:
 ${word.facts.map(fact => `- ${fact}`).join('\n')}
 
 Pick the answer to the player's question:
-- "yes" or "no" when that's the plain answer for a typical player, even with a rare exception. Forgive typos. A broader kind it belongs to is "yes". One particular member or example of it is "no", and so is a wrong guess at what it is ("Is it Hogger?").
+- "yes" or "no" when that's the plain answer for a typical player, even with a rare exception. Forgive typos. A broader kind it belongs to is "yes". One particular member or example of it is "no", and so is a wrong guess at what it is ("Is it Hogger?"), however odd, misspelled or far from Warcraft ("Is it a sandwich?", "Is it someone we know?").
 - "sometimes" when it's really both, such as friendly in one place and hostile in another.
 - "no" when it compares the thing with itself: it isn't bigger, smaller or other than itself.
 - "unclear" when it's a matter of taste, makes no sense for this thing, or you don't know. Never guess.

@@ -69,6 +69,13 @@ describe('weekly word: weeks and turns', () => {
 		assert.equal(nextQuestionAt(asked, wednesday), wednesday + 4 * hour);
 	});
 
+	it('should not use up a question on an unclear answer', () => {
+		const asked = round([{ answer: 'unclear' }]);
+		assert.equal(hasAskedToday(asked, 'u1', wednesday, 1), false);
+		asked.questions.push({ ...asked.questions[0], answer: 'sometimes' });
+		assert.equal(hasAskedToday(asked, 'u1', wednesday, 1), true);
+	});
+
 	it('should point to the next word once Sunday has been used', () => {
 		assert.equal(nextQuestionAt(round(), weekEnd - hour), weekEnd + 10 * hour);
 	});
@@ -135,6 +142,11 @@ describe('weekly word: the board', () => {
 		assert.ok(lines.announcement(1).includes('here in chat, one each per day.'));
 		assert.ok(!lines.announcement(0).includes('per day'));
 		assert.ok(!lines.name(0).includes('today'));
+	});
+
+	it('should list unclear answers without counting them', () => {
+		const board = boardEmbed(store(round([{}, { text: 'Is it scary?', answer: 'unclear' }])), word).toJSON();
+		assert.ok(board.description!.endsWith('**Questions asked: 1**\n\n**Yes**\nIs it undead?\n\n**Unclear**\nIs it scary?'));
 	});
 
 	it('should show the word and who named it at the end', () => {

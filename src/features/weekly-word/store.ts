@@ -98,9 +98,14 @@ function day(ms: number): string {
 	return `${year}-${month}-${day}`;
 }
 
+// Unclear tells nobody anything, so it uses up no question and isn't in the total
+export function countedQuestions(round: Round): AskedQuestion[] {
+	return round.questions.filter(q => q.answer !== 'unclear');
+}
+
 // Whether a member has used up the day's questions. 0 a day means no limit
 export function hasAskedToday(round: Round, userId: string, now: number, perDay: number): boolean {
-	return perDay > 0 && round.questions.filter(q => q.userId === userId && day(q.at) === day(now)).length >= perDay;
+	return perDay > 0 && countedQuestions(round).filter(q => q.userId === userId && day(q.at) === day(now)).length >= perDay;
 }
 
 // Midnight, or the next word when the week ends then

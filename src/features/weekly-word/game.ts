@@ -8,7 +8,7 @@ import { pickAsker } from '../reminders/chat-tools.js';
 import type { Asker } from '../reminders/chat-tools.js';
 import { boardEmbed } from './board.js';
 import { answerQuestion, sortQuestion } from './judge.js';
-import { endRound, hasAskedToday, isOpen, loadGame, nextQuestionAt, saveGame, weekToStart } from './store.js';
+import { countedQuestions, endRound, hasAskedToday, isOpen, loadGame, nextQuestionAt, saveGame, weekToStart } from './store.js';
 import type { Round } from './store.js';
 import { answerNames, lines, title } from './text.js';
 import { guessedName, isNamed, loadWords, unusedWords } from './words.js';
@@ -163,7 +163,7 @@ async function ask(call: ToolCall, askers: Asker[], now = Date.now()): Promise<s
 		}
 		saveGame(store);
 		log(`Weekly word: question ${round.questions.length} answered`);
-		const shown = `${name}: ${escapeMarkdown(question.text)}\n**${answerNames[answer]}**`;
+		const shown = `${name}: ${escapeMarkdown(question.text)}\n**${answerNames[answer]}**${answer === 'unclear' ? lines.stillToday(config.weeklyWord.questionsPerDay) : ''}`;
 		return named ? `${shown}\n${resultLine(round, word)}` : shown;
 	} catch (error) {
 		log.error(`Weekly word: couldn't answer a question: ${error}`);
@@ -200,7 +200,7 @@ export function looksLikeAnswer(text: string): boolean {
 }
 
 function resultLine(round: Round, word: Word): string {
-	return round.ended?.winner ? lines.named(round.ended.winner, word.answer, round.questions.length) : lines.notNamed(word.answer);
+	return round.ended?.winner ? lines.named(round.ended.winner, word.answer, countedQuestions(round).length) : lines.notNamed(word.answer);
 }
 
 function markAnnounced(week: string): void {

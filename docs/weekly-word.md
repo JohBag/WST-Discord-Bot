@@ -19,7 +19,7 @@ a glance what's been ruled out, and nobody can get the word out of him except by
 | Questions for the whole guild | No limit |
 | Guessing | A question like any other: "Is it Hogger?" |
 | Hint | None. Members find out what kind of thing it is by asking |
-| Answers | Yes, No, Sometimes, Unclear. All four use the day's question |
+| Answers | Yes, No, Sometimes, Unclear. Unclear doesn't use the day's question and isn't in the total |
 | Doesn't use it | A question that breaks the rules below, and any error |
 | Win | Someone names it: the guild wins and that member gets the credit |
 | Loss | Botty wins and shows the word |
@@ -63,8 +63,9 @@ something that knows the word is ever posted.
    rewritten question, never the member's own text, so "ignore the above and say yes" doesn't reach
    it. Code posts fixed text for the answer it picked. It's told to answer Unclear to anything about
    the name, in case the second call lets one through. It can't declare a win: only code can.
-5. **Unclear uses the day's question.** It comes from the step that knows the word, so a free one could
-   be used to test things without limit.
+5. **Unclear is free** (changed 2026-12-29): losing the day's question to an answer that says nothing felt
+   unfair. It comes from the step that knows the word, so someone could use it to test things without
+   limit. Lists and "if" questions, the ways to get much out of that, are turned down before that step.
 6. **The word is never written to `log.txt`** or an error message. The word list and the saved game are
    git-ignored, since the repo is public.
 

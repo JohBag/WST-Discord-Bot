@@ -1,6 +1,6 @@
 import { EmbedBuilder, escapeMarkdown } from 'discord.js';
 import { config } from '../../core/config.js';
-import { answers } from './store.js';
+import { answers, countedQuestions } from './store.js';
 import type { GameStore, Round } from './store.js';
 import { answerNames, lines, title } from './text.js';
 import type { Word } from './words.js';
@@ -15,12 +15,12 @@ export function boardEmbed(store: GameStore, word: Word): EmbedBuilder {
 	const round = store.round!;
 	const { ended } = round;
 	const head = !ended ? lines.announcement(config.weeklyWord.questionsPerDay)
-		: ended.winner ? lines.named(ended.winner, word.answer, round.questions.length)
+		: ended.winner ? lines.named(ended.winner, word.answer, countedQuestions(round).length)
 		: lines.notNamed(word.answer);
 	return new EmbedBuilder()
 		.setColor(!ended ? colors.open : ended.winner ? colors.named : colors.notNamed)
 		.setTitle(ended ? `${title}: ${word.answer}` : title)
-		.setDescription([head, `**Questions asked: ${round.questions.length}**`, ...groups(round, maxLength - head.length - 50)].join('\n\n'))
+		.setDescription([head, `**Questions asked: ${countedQuestions(round).length}**`, ...groups(round, maxLength - head.length - 50)].join('\n\n'))
 		.setFooter({ text: `Score: Guild ${store.score.guild}, Botty ${store.score.botty}` });
 }
 

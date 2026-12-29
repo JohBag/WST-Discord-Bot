@@ -14,6 +14,7 @@ export const answerNames: Record<Answer, string> = { yes: 'Yes', no: 'No', somet
 const stillToday = (perDay: number) => perDay > 0 ? ' You can still ask today.' : '';
 
 export const lines = {
+	stillToday,
 	announcement: (perDay: number) => `I've picked something from Warcraft. Ask me yes/no questions here in chat${perDay === 1 ? ', one each per day' : perDay > 1 ? `, ${perDay} each per day` : ''}. A guess is a question too, like "Is it ${exampleGuess}?" Name it by the end of Sunday, or I win.`,
 	named: (member: string, answer: string, count: number) => `**${escapeMarkdown(member)}** named it on question ${count}! The answer was **${answer}**.`,
 	notNamed: (answer: string) => `Time's up, and nobody named it! The answer was **${answer}**. One point to me.`,
