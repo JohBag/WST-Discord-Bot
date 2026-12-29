@@ -107,6 +107,9 @@ export interface ChoiceRequest {
 	text: string;
 	// JSON Schema of the object to return
 	schema: Record<string, unknown>;
+	// How long to wait and how often to try again, when the default is too patient
+	timeoutMs?: number;
+	retries?: number;
 }
 
 // Has the model fill in a small form instead of writing a reply. Enum values can come back with other
@@ -120,7 +123,7 @@ export async function generateChoice(request: ChoiceRequest): Promise<Record<str
 		messages: [{ role: 'user', content: request.text }],
 		thinking: { type: 'between_tools' },
 		output_config: { effort: 'low', format: { type: 'json_schema', schema: request.schema } },
-	}, { timeout: choiceTimeoutMs, maxRetries: 1 });
+	}, { timeout: request.timeoutMs ?? choiceTimeoutMs, maxRetries: request.retries ?? 1 });
 	// A refusal or a cut-off answer doesn't follow the schema
 	if (response.stop_reason !== 'end_turn') {
 		throw new Error(`the model stopped early (${response.stop_reason})`);

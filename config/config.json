@@ -9,6 +9,7 @@
 	},
 	"chat": {
 		"webSearch": true,
+		"directedModel": "claude-sonnet-5-5",
 		"history": {
 			"minMessages": 10,
 			"maxMessages": 50,

@@ -23,7 +23,8 @@ export default function shouldRespond(interaction: Message | ChatInputCommandInt
 		return 'direct';
 	}
 
-	// In channels where the bot answers everything, every message is meant for it unless it's aimed at someone else
+	// In channels where the bot answers without being named, a message can be meant for it unless it's
+	// aimed at someone else. Whether it is gets decided from the conversation, just before replying
 	if (reactChance === 1) {
 		if (isForSomeoneElseThanBot(interaction)) {
 			log('Not responding: the message is for someone else');
@@ -41,7 +42,7 @@ export default function shouldRespond(interaction: Message | ChatInputCommandInt
 }
 
 // Pinged, named, or replied to. Replying to one of the bot's messages is talking to it, whether or not the reply pings
-function isAddressed(message: Message): boolean {
+export function isAddressed(message: Message): boolean {
 	return hasBotMention(message.mentions) || isMentionedByName(message.content) || message.mentions.repliedUser?.id === secrets.discord.appId;
 }
 

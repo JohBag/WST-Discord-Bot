@@ -3,6 +3,24 @@
 What's built, what's parked and why. Newest first. This repo is public: describe situations, never
 quote guild members or name them.
 
+## 2026-12-29: Staying out of members' conversations
+
+In the channel where Botty answers without being named (`reactChance` 1), he answered nearly every
+message. Once members met there to plan the guessing game, he commented on each remark they made to
+each other.
+
+- **Naming, pinging or replying to him always gets an answer**, as before.
+- **Other messages are checked first** (`features/chat/directed.ts`): one short model call reads the last
+  15 messages and picks the new ones that are meant for him. Questions to the game, questions only he
+  can answer and members carrying on a conversation with him count. Theories, reactions, emoji and
+  members talking to each other don't. When it can't tell, he stays quiet: a member can say his name.
+- **He's told which messages he's replying to**, so he doesn't comment on the rest. In the game, only
+  those can use up a question.
+- **He only shows "is typing" once he's going to answer.** If the check fails, he answers those who named
+  him and leaves the rest.
+- Tried on the first two days of the game: 44 replies instead of 94, and every question to the game
+  was still answered.
+
 ## 2026-12-27: Guess the Word
 
 A weekly guessing game: Botty picks something from Warcraft every Monday, and members ask him yes/no
@@ -130,6 +148,7 @@ answered messages meant for others.
 - Link previews show their title and description.
 - In channels where Botty answers everything, a message that replies to or pings someone else, and
   doesn't name Botty, gets no reply. A reply to one of Botty's messages always counts as talking to him.
+  Narrowed on 2026-12-29 (above).
 - Prompt tuned against habits that afternoon: emoji only when they add tone, names only when it's
   unclear who he's talking to, varied openings, no questions just to keep the chat going, no repeated
   points, new games count as current. Checked blind against the old prompt on 20 conversations.

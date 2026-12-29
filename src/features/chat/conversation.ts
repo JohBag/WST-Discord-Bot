@@ -5,6 +5,8 @@ import type { Message } from 'discord.js';
 import { describeMessage, findImages, quote } from './describe.js';
 import type { MessageParts } from './describe.js';
 import { downloadImage } from './images.js';
+import getChannelSettings from './channel-settings.js';
+import { isAddressed, isToBot } from './should-respond.js';
 import type { ChatMessage } from '../../ai/conversation.js';
 import type { ReplyReason } from './situation.js';
 
@@ -18,6 +20,12 @@ export interface Conversation {
 	messages: ChatMessage[];
 	// When the newest message read was sent, so later ones can be told apart from those already seen
 	seenUntil: number;
+	// The Discord IDs of the messages, in the same order
+	ids: string[];
+	// Where the messages are that came since the bot last looked and could be meant for it: those that
+	// name, ping or reply to it, and the rest that aren't aimed at someone else
+	addressed: number[];
+	overheard: number[];
 }
 
 // What each recent reply had read, as the time of the newest message it saw, by message ID
@@ -36,7 +44,8 @@ interface ReadMessage {
 	images: string[];
 }
 
-export default async function getConversation(interaction: Message, reason: ReplyReason): Promise<Conversation> {
+// since is the newest message the bot has already dealt with, if it has seen any
+export default async function getConversation(interaction: Message, reason: ReplyReason, since?: number): Promise<Conversation> {
 	const fetched = await getMessages(interaction, config.chat.history.maxMessages);
 	const seenUntil = fetched[0]?.createdTimestamp ?? interaction.createdTimestamp;
 	const messages = placeReplies(filterHistory(fetched.map(readMessage), Date.now(), reason));
@@ -45,7 +54,18 @@ export default async function getConversation(interaction: Message, reason: Repl
 		log('No messages remaining.');
 	}
 
-	return { messages: await formatConversation(messages), seenUntil };
+	const oldestFirst = [...messages].reverse();
+	const isNew = (read: ReadMessage) => !isFromBot(read.message)
+		&& (since === undefined ? read.createdTimestamp >= interaction.createdTimestamp : read.createdTimestamp > since);
+	const { reactChance } = getChannelSettings(interaction.channelId!);
+	const candidates = oldestFirst.flatMap((read, i) => isNew(read) && isToBot(read.message, reactChance) ? [i] : []);
+	return {
+		messages: await formatConversation(messages),
+		seenUntil,
+		ids: oldestFirst.map(read => read.id),
+		addressed: candidates.filter(i => isAddressed(oldestFirst[i].message)),
+		overheard: candidates.filter(i => !isAddressed(oldestFirst[i].message)),
+	};
 }
 
 function readMessage(message: Message): ReadMessage {
