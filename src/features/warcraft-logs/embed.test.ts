@@ -59,16 +59,16 @@ describe('raidersOf', () => {
 describe('roleFields', () => {
 	it('should go DPS, Healers, Tanks with counts and spec icons', () => {
 		const fields = roleFields(raidersOf(details), emoji, () => undefined);
-		assert.deepEqual(fields.map(f => f.name), ['⚔️ DPS (3)', '💚 Healers (0)', '🛡️ Tanks (1)']);
-		assert.equal(fields[0].value, '[DEATHKNIGHT unholy] Anwen\n[HUNTER beast-mastery] Brakka\n[EVOKER devastation] Kelda');
-		assert.equal(fields[1].value, '-');
+		assert.deepEqual(fields.map(f => f.value.split('\n')[0]), ['**⚔️ DPS** (3)', '**💚 Healers** (0)', '**🛡️ Tanks** (1)']);
+		assert.equal(fields[0].value, '**⚔️ DPS** (3)\n[DEATHKNIGHT unholy] Anwen\n[HUNTER beast-mastery] Brakka\n[EVOKER devastation] Kelda');
+		assert.equal(fields[1].value, '**💚 Healers** (0)');
 	});
 
 	it('should leave out the icons when the list would be too long for Discord', () => {
 		const raiders = Array.from({ length: 30 }, (_, i) => ({ name: `Abcdefghij${String.fromCharCode(97 + i % 26)}`, role: 'DPS' as const, classId: 'MAGE', specId: 'fire' }));
 		const [dps] = roleFields(raiders, () => '<:mag_fir:1234567890123456789>', () => undefined);
 		assert.ok(dps.value.length <= 1024);
-		assert.equal(dps.value.split('\n').length, 30);
+		assert.equal(dps.value.split('\n').length, 31);
 		assert.ok(!dps.value.includes('mag_fir'));
 	});
 });

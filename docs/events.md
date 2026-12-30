@@ -57,7 +57,7 @@ without fixing a single name.
 - **Melee and ranged are one DPS role** (2026-11-16). The spec's own melee or ranged stays in the
   data for the addon export. Survival in Forever (melee or ranged) is then just DPS.
 - **No role targets** (2026-11-16, overturning "role limits are targets"). Headings give the count
-  only, in parentheses like on votes and logs: Healers (2) (2026-12-30).
+  only, in parentheses like on votes and logs, and only the label in bold: **Healers** (2) (2026-12-30).
 - **Off-specs.** A saved character can have an off-spec, shown as a small extra icon on its line.
 
 ## Build steps
@@ -125,6 +125,9 @@ without fixing a single name.
      are bold shapes filling the whole emoji, shaded and outlined like the ready check marks next
      to them. The sword is steel so it doesn't read as Absent's red cross. Picked from three drafts
      (flat, glossy, glossy with a steel sword).
+   - **Lists in the post's text** (2026-12-30). Discord shows a field's name all in bold, so the headings
+     are part of the text. The lists go in the description, an empty line apart, up to its 4096
+     characters. A bigger roster goes in fields, which hold more but leave a wider gap.
    - **Room:** Discord allows 6000 characters per post. A full 40-player Forever raid with 15 more
      answers and the longest names (25 letters, 32 for server names) takes about 4900 with spec and
      role icons, or 5500 with a 600-letter description (measured 2026-11-18). An off-spec role icon

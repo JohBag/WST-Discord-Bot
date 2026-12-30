@@ -1,6 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from 'discord.js';
 import { colors } from '../../core/colors.js';
-import { fitSections, maxTotal } from '../../core/embed.js';
+import { countHeading, withSections } from '../../core/embed.js';
 import type { Section } from '../../core/embed.js';
 import { realmKey } from '../characters/characters.js';
 import { findSpec, gameName, signupRoleOf, signupRoles, signupRolesOf } from '../../wow/games.js';
@@ -133,18 +133,18 @@ function sections(event: RaidEvent, context: PostContext, withMember: boolean): 
 			const members = inRoster.filter(s => s.character && signupRoleOf(s.character.role) === role);
 			const heading = roleHeadings[role];
 			result.push({
-				heading: `${mark(context, heading)} ${heading.label} (${members.length})`,
+				heading: countHeading(`${mark(context, heading)} ${heading.label}`, members.length),
 				lines: members.map(s => rosterLine(event, s, number(s), context, withMember)),
 				separator: '\n',
 			});
 		}
 	} else {
-		result.push({ heading: `${mark(context, attending)} Attending (${inRoster.length})`, lines: inRoster.map(s => `${number(s)} ${s.displayName}`), separator: '\n' });
+		result.push({ heading: countHeading(`${mark(context, attending)} Attending`, inRoster.length), lines: inRoster.map(s => `${number(s)} ${s.displayName}`), separator: '\n' });
 	}
 	for (const listed of listedStatuses) {
 		const members = event.signups.filter(s => s.status === listed.status).sort(byNumber);
 		if (members.length > 0) {
-			result.push({ heading: `${mark(context, listed)} ${listed.label} (${members.length})`, lines: members.map(s => listedName(s, plainNumber(s), context, listed.status !== 'absence')), separator: ', ' });
+			result.push({ heading: countHeading(`${mark(context, listed)} ${listed.label}`, members.length), lines: members.map(s => listedName(s, plainNumber(s), context, listed.status !== 'absence')), separator: ', ' });
 		}
 	}
 	return result;
@@ -168,12 +168,10 @@ export function buildPostEmbed(event: RaidEvent, context: PostContext): EmbedBui
 	if (event.kind === 'raid') {
 		header.push(`${inRoster} signed up`);
 	}
-	const description = header.join('\n');
 	const footer = `${gameName(event.game)} ${event.kind} led by ${event.leaderName}`;
-	const room = maxTotal - event.title.length - description.length - footer.length;
 
 	// The member names go first if a full raid runs out of room, then lines from the end of each list
-	const fields = fitSections([sections(event, context, true), sections(event, context, false)], room);
+	const { description, fields } = withSections(header.join('\n'), [sections(event, context, true), sections(event, context, false)], event.title.length + footer.length);
 
 	// Once Botty finds that night's log, the name links to it, like the Warcraft Logs post's title
 	return new EmbedBuilder()

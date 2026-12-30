@@ -2,7 +2,7 @@ import { ButtonBuilder, ButtonStyle, EmbedBuilder } from 'discord.js';
 import type { BaseMessageOptions, Client } from 'discord.js';
 import { colors } from '../../core/colors.js';
 import { row } from '../../core/components.js';
-import { fitSections, maxTotal } from '../../core/embed.js';
+import { countHeading, withSections } from '../../core/embed.js';
 import { editPost } from '../../core/live-post.js';
 import type { LivePost } from '../../core/live-post.js';
 import Message from '../../core/message.js';
@@ -28,19 +28,17 @@ export function buildVoteEmbed(vote: Vote): EmbedBuilder {
 	const head = vote.closed
 		? `**Voting closed**\n\n${voted}`
 		: [vote.multiple ? 'Pick as many as you like' : 'Pick one', vote.hidden && 'Names are hidden', voted].filter(Boolean).join('\n');
-	// Without names the options are plain lines: as headings, each would have an empty line under it
-	const description = vote.hidden ? `${head}\n\n${vote.options.map(o => `**${o.label}** (${countOf(o)})`).join('\n')}` : head;
 	const footer = vote.creatorName ? `Vote by ${vote.creatorName}` : undefined;
-	const sections = vote.hidden ? [] : vote.options.map(option => ({
-		heading: `${option.label} (${countOf(option)})`,
-		lines: option.voters.map(v => v.name),
-		separator: ', ',
-	}));
+	const sections = vote.options.map(option => ({ heading: countHeading(option.label, countOf(option)), lines: option.voters.map(v => v.name), separator: ', ' }));
+	// Without names the options are plain lines, one under the other
+	const { description, fields } = vote.hidden
+		? { description: `${head}\n\n${sections.map(s => s.heading).join('\n')}`, fields: [] }
+		: withSections(head, [sections], vote.title.length + (footer?.length ?? 0));
 	return new EmbedBuilder()
 		.setColor(vote.closed ? colors.grey : colors.blue)
 		.setTitle(vote.title)
 		.setDescription(description)
-		.addFields(fitSections([sections], maxTotal - vote.title.length - description.length - (footer?.length ?? 0)))
+		.addFields(fields)
 		.setFooter(footer ? { text: footer } : null);
 }
 

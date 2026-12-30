@@ -2,7 +2,7 @@ import { EmbedBuilder } from 'discord.js';
 import type { APIEmbedField } from 'discord.js';
 import { config } from '../../core/config.js';
 import { colors } from '../../core/colors.js';
-import { maxField } from '../../core/embed.js';
+import { blank, countHeading, maxField } from '../../core/embed.js';
 import { getMarkIcon, getSpecEmoji, roleHeadings } from '../../wow/emoji.js';
 import type { MarkIcon } from '../../wow/emoji.js';
 import { findClass, signupRoles } from '../../wow/games.js';
@@ -107,15 +107,16 @@ export function raidersOf(details: PlayerDetails): Raider[] {
 }
 
 export function roleFields(raiders: Raider[], specEmoji = getSpecEmoji, iconOf: IconOf = getMarkIcon): APIEmbedField[] {
-	// A field holds 1024 characters, and each icon takes about 28 of them. All columns lose them together
+	// A field holds 1024 characters with its heading, and each icon takes about 28 of them. All columns
+	// lose them together
 	const withIcons = (players: Raider[]) => players.map(p => [p.specId && specEmoji(p.classId, p.specId), p.name].filter(Boolean).join(' ')).join('\n');
-	const fits = signupRoles.every(role => withIcons(raiders.filter(r => r.role === role)).length <= maxField);
+	const fits = signupRoles.every(role => withIcons(raiders.filter(r => r.role === role)).length <= maxField - 60);
 	return roleOrder.map(role => {
 		const players = raiders.filter(r => r.role === role);
 		const { icon, emoji, label } = roleHeadings[role];
-		const value = fits ? withIcons(players) : players.map(p => p.name).join('\n').slice(0, maxField);
-		// Discord rejects empty field values
-		return { name: `${iconOf(icon) ?? emoji} ${label} (${players.length})`, value: value || '-', inline: true };
+		const names = fits ? withIcons(players) : players.map(p => p.name).join('\n');
+		const heading = countHeading(`${iconOf(icon) ?? emoji} ${label}`, players.length);
+		return { name: blank, value: `${heading}\n${names}`.trim().slice(0, maxField), inline: true };
 	});
 }
 
