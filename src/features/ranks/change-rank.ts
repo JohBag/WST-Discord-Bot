@@ -2,6 +2,7 @@ import { DiscordAPIError, PermissionFlagsBits, RESTJSONErrorCodes } from 'discor
 import type { GuildMember } from 'discord.js';
 import { config } from '../../core/config.js';
 import log from '../../core/log.js';
+import { isOfficerMember } from '../../core/officer.js';
 import UserError from '../../core/user-error.js';
 import { listAnd, planRankChange } from './plan.js';
 import type { Direction, Rank } from './plan.js';
@@ -21,7 +22,7 @@ function isOfficerOrAbove(member: GuildMember): boolean {
 // reply for the officer; nothing is posted for anyone else.
 export default async function changeRank(officer: GuildMember, target: GuildMember, direction: Direction): Promise<string> {
 	const { verb, past, reason } = verbs[direction];
-	if (!officer.roles.cache.has(config.roles.officer)) {
+	if (!isOfficerMember(officer)) {
 		throw new UserError(`Only officers can ${verb} members.`);
 	}
 	const guild = target.guild;

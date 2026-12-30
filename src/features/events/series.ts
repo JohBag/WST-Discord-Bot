@@ -3,9 +3,9 @@ import type { Client } from 'discord.js';
 import log from '../../core/log.js';
 import { load, save } from '../../core/storage.js';
 import { createEvent, loadEvents } from './store.js';
-import type { EventKind, RaidEvent } from './store.js';
-import type { GameId } from './games.js';
-import { fromWallClock, wallClock } from './when.js';
+import type { EventKind, EventStore, RaidEvent } from './store.js';
+import type { GameId } from '../../wow/games.js';
+import { fromWallClock, wallClock } from '../../core/when.js';
 
 // A raid or event that repeats every week at the same server time, such as the Wednesday and Sunday
 // raids. Each week's post goes up a week before it starts, so the next one is always open for
@@ -172,4 +172,34 @@ export async function postDueWeeks(client: Client, postEvent: (client: Client, e
 			from = start;
 		}
 	}
+}
+
+// Whether the event is a week of a series that still posts new weeks
+export function isRepeating(event: RaidEvent): boolean {
+	return !!event.seriesId && !!loadSeries()[event.seriesId]?.active;
+}
+
+// "This and repeating events": the later weeks already posted and the series, for the weeks still to
+// be posted, take the new title and description, and move the way this week moved. Earlier weeks
+// stay. Changes the store and series given, and returns the later weeks changed
+export function applyToLaterWeeks(store: EventStore, event: RaidEvent, oldStart: number, series: Series | undefined, now = Date.now()): RaidEvent[] {
+	const moved = event.start !== oldStart;
+	const later = Object.values(store).filter(other => other.seriesId === event.seriesId && other.id !== event.id && !other.cancelled && other.start > oldStart);
+	for (const other of later) {
+		other.title = event.title;
+		other.description = event.description;
+		// A week that has already begun keeps its time
+		if (moved && other.start > now) {
+			other.start = shiftLike(other.start, oldStart, event.start);
+			other.reminded = false;
+		}
+	}
+	if (series) {
+		series.title = event.title;
+		series.description = event.description;
+		if (moved) {
+			series.lastStart = shiftLike(series.lastStart, oldStart, event.start);
+		}
+	}
+	return later;
 }

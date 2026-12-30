@@ -1,8 +1,9 @@
 import type { ChatInputCommandInteraction, EmbedBuilder, GuildMember, Message as DiscordMessage } from 'discord.js';
 import Message from '../../core/message.js';
+import { isOfficerMember } from '../../core/officer.js';
 import UserError from '../../core/user-error.js';
 import type { ToolCall } from '../../ai/conversation.js';
-import { chatCancel, chatList, isOfficerMember, setReminder, updateCard } from './actions.js';
+import { chatCancel, chatList, setReminder, updateCard } from './actions.js';
 import { confirmationCard, shorten } from './format.js';
 import { loadReminders, saveReminders, setConfirmation } from './store.js';
 import type { Reminder, ReminderTarget } from './store.js';

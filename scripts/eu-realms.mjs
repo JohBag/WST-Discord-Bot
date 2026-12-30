@@ -1,4 +1,4 @@
-// Rebuilds src/features/events/eu-realms.ts from LibRealmInfo.lua, which ships inside the Raid-Helper
+// Rebuilds src/wow/eu-realms.ts from LibRealmInfo.lua, which ships inside the Raid-Helper
 // Helper addon (Libs/LibRealmInfo). Usage: node scripts/eu-realms.mjs <path to LibRealmInfo.lua>
 import fs from 'node:fs';
 
@@ -21,7 +21,7 @@ const rows = [...realms]
 	.sort(([a], [b]) => a.toLowerCase().localeCompare(b.toLowerCase()))
 	.map(([name, english]) => `\t[${JSON.stringify(name)}${english ? `, ${JSON.stringify(english)}` : ''}],`);
 
-fs.writeFileSync('src/features/events/eu-realms.ts', `// Every EU retail realm, as [name, English name when it differs]. Taken from LibRealmInfo
+fs.writeFileSync('src/wow/eu-realms.ts', `// Every EU retail realm, as [name, English name when it differs]. Taken from LibRealmInfo
 // (zlib licence, by Phanx), the realm list the Raid-Helper Helper addon checks imported names
 // against: a realm it doesn't know is skipped when inviting, so sign-ups use the same list.
 // Regenerate with scripts/eu-realms.mjs when Blizzard adds realms.

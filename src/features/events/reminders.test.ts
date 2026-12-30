@@ -8,7 +8,7 @@ import type { Client } from 'discord.js';
 import { clearStaleReminders, sendReminders } from './reminders.js';
 import { createEvent, loadEvents, saveEvents } from './store.js';
 import type { RaidEvent } from './store.js';
-import { fromWallClock } from './when.js';
+import { fromWallClock } from '../../core/when.js';
 
 // Sends and deletes against a stand-in for Discord, with the event store in a temporary folder so
 // the real config/events.json is never touched

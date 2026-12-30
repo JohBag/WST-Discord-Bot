@@ -1,13 +1,14 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { addCharacter } from './characters.js';
-import type { CharacterStore } from './characters.js';
+import { addCharacter } from '../characters/characters.js';
+import type { CharacterStore } from '../characters/characters.js';
 import { buildPostButtons, buildPostEmbed } from './post.js';
 import type { PostContext } from './post.js';
-import { markIcons } from './emoji.js';
+import { markIcons } from '../../wow/emoji.js';
 import { createEvent, respond, signupChoices, withdraw } from './store.js';
 import type { RaidEvent } from './store.js';
-import { buildEventModal, clickedStatus, roleQuestion, signupReply } from './event-actions.js';
+import { buildEventModal } from './form.js';
+import { clickedStatus, roleQuestion, signupReply } from './signup.js';
 
 // Spec icons as :spec:, and the role and ready check icons not uploaded, so the standard emoji show
 const context: PostContext = { specEmoji: (_classId, specId) => `:${specId}:`, markIcon: () => undefined };

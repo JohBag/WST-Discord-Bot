@@ -1,8 +1,8 @@
 import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import type { ChatInputCommandInteraction } from 'discord.js';
-import { config } from '../core/config.js';
+import { isOfficer } from '../core/officer.js';
 import UserError from '../core/user-error.js';
-import { openCharacterPanel } from '../features/events/character-panel.js';
+import { openCharacterPanel } from '../features/characters/character-panel.js';
 import type { BotCommand } from '../types.js';
 
 export default {
@@ -18,7 +18,7 @@ export default {
 		if (!member || member.id === interaction.user.id) {
 			return openCharacterPanel(interaction.user.id);
 		}
-		if (!interaction.inCachedGuild() || !interaction.member.roles.cache.has(config.roles.officer)) {
+		if (!interaction.inCachedGuild() || !isOfficer(interaction)) {
 			throw new UserError("Only officers can manage other members' characters.");
 		}
 		const target = interaction.options.getMember('member');

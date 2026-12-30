@@ -1,9 +1,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { addCharacter } from './characters.js';
-import type { Character, CharacterStore } from './characters.js';
+import { addCharacter } from '../characters/characters.js';
+import type { Character, CharacterStore } from '../characters/characters.js';
 import { choiceValue, createEvent, findChoice, lastRole, respond, signupChoices, withdraw } from './store.js';
-import { closeStarted } from './event-actions.js';
+import { closeStarted } from './timer.js';
 
 function characters(): Character[] {
 	const store: CharacterStore = {};

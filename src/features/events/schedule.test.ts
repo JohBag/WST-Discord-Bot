@@ -1,13 +1,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyToLaterWeeks, buildEventModal } from './event-actions.js';
+import { buildEventModal } from './form.js';
 import { eventForLog, logUrl } from './logs.js';
 import { overlap } from './logs.js';
 import { reminderDue, reminderMessages, reminderPings, remindersStale, reminderText } from './reminders.js';
-import { createSeries, dueStarts, passedWeek, seriesEvent, shiftLike, weekAfter } from './series.js';
+import { applyToLaterWeeks, createSeries, dueStarts, passedWeek, seriesEvent, shiftLike, weekAfter } from './series.js';
 import { createEvent, respond } from './store.js';
 import type { RaidEvent } from './store.js';
-import { fromWallClock } from './when.js';
+import { fromWallClock } from '../../core/when.js';
 
 const hour = 60 * 60 * 1000;
 const day = 24 * hour;

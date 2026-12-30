@@ -1,6 +1,6 @@
 import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import type { ChatInputCommandInteraction } from 'discord.js';
-import { openCreateForm } from '../features/events/event-actions.js';
+import { openCreateForm } from '../features/events/form.js';
 import type { BotCommand } from '../types.js';
 
 export default {

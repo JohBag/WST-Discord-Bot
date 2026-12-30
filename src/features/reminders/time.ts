@@ -1,4 +1,4 @@
-import { fromWallClock, parseWhen, serverTimeZone, wallClock, whenHint } from '../events/when.js';
+import { fromWallClock, parseWhen, serverTimeZone, wallClock, whenHint } from '../../core/when.js';
 
 // Reading when a reminder is due: a duration from now ("2h", "1d 3h", "in half an hour") or a clock
 // time and day in EU server time, the same forms the event form takes ("20:00", "fri 19:30")

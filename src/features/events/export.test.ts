@@ -1,12 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { addCharacter } from './characters.js';
-import type { CharacterStore } from './characters.js';
-import { euRealms } from './eu-realms.js';
+import { addCharacter } from '../characters/characters.js';
+import type { CharacterStore } from '../characters/characters.js';
+import { euRealms } from '../../wow/eu-realms.js';
 import { exportEntries, exportJson, exportNames, exportText } from './export.js';
 import { createEvent, respond, signupChoices, withdraw } from './store.js';
 import type { RaidEvent } from './store.js';
-import { buildExportModal } from './event-actions.js';
+import { buildExportModal } from './manage.js';
 
 function raid(game: 'retail' | 'forever' = 'retail'): RaidEvent {
 	return createEvent({ game, kind: 'raid', title: 'Mythic night', description: '', start: 2_000, leaderId: 'l', leaderName: 'Leesha', channelId: 'c' }, 0, 'e1');

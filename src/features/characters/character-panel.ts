@@ -16,14 +16,15 @@ import type {
 	ModalSubmitInteraction,
 	StringSelectMenuInteraction,
 } from 'discord.js';
-import { config } from '../../core/config.js';
+import { row } from '../../core/components.js';
 import log from '../../core/log.js';
+import { isOfficer } from '../../core/officer.js';
 import {
 	addCharacter,
 	characterName,
 	charactersOf,
 	describeCharacter,
-	gameName,
+	homeRealm,
 	loadCharacters,
 	maxCharactersPerGame,
 	maxNameLength,
@@ -33,8 +34,8 @@ import {
 	updateCharacter,
 } from './characters.js';
 import type { Character, CharacterStore } from './characters.js';
-import { findClass, findSpec, gameIds, games, isGameId } from './games.js';
-import type { GameId } from './games.js';
+import { findClass, findSpec, gameIds, gameName, games, isGameId } from '../../wow/games.js';
+import type { GameId } from '../../wow/games.js';
 
 // IDs are characters:<owner's user ID>:<action>:<arguments>. The owner is whose characters the panel
 // shows: the member themselves, or the member an officer opened with /characters member
@@ -90,14 +91,6 @@ export function setSignupHook(hook: SignupHook): void {
 const drafts = new Map<string, Draft>();
 
 type ComponentInteraction = ButtonInteraction | StringSelectMenuInteraction;
-
-function row(...components: MessageActionRowComponentBuilder[]): ActionRowBuilder<MessageActionRowComponentBuilder> {
-	return new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...components);
-}
-
-export function homeRealm(game: GameId): string {
-	return game === 'retail' ? config.events?.realm ?? '' : '';
-}
 
 function nameOf(character: Character): string {
 	return characterName(character, homeRealm(character.game));
@@ -296,10 +289,6 @@ async function show(interaction: ComponentInteraction | ModalSubmitInteraction, 
 		return;
 	}
 	await (interaction as ComponentInteraction).update(content);
-}
-
-function isOfficer(interaction: ComponentInteraction | ModalSubmitInteraction): boolean {
-	return interaction.inCachedGuild() && interaction.member.roles.cache.has(config.roles.officer);
 }
 
 // Every button, menu and form on the panel

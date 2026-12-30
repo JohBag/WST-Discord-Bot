@@ -1,4 +1,4 @@
-import { serverTimeZone } from '../events/when.js';
+import { serverTimeZone } from '../../core/when.js';
 import { quote } from './describe.js';
 import type { ChatMessage } from '../../ai/conversation.js';
 

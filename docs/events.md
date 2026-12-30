@@ -1,7 +1,7 @@
 # Raid events and sign-ups
 
-Design for raid and event sign-ups in Discord, for WoW retail and WoW Forever. Being built on the
-`raid-signups` branch. Decisions are dated. This repo is public: describe situations, never quote
+Design for raid and event sign-ups in Discord, for WoW retail and WoW Forever. Live since November
+2026. Decisions are dated. This repo is public: describe situations, never quote
 guild members or name them.
 
 ## Reference and success test

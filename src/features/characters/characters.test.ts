@@ -12,7 +12,7 @@ import {
 	updateCharacter,
 } from './characters.js';
 import type { CharacterInput, CharacterStore } from './characters.js';
-import { games } from './games.js';
+import { games } from '../../wow/games.js';
 
 const blood: CharacterInput = { game: 'retail', name: 'thorvik', realm: 'argent dawn', classId: 'DEATHKNIGHT', specId: 'blood', offSpecId: 'frost' };
 const rogue: CharacterInput = { game: 'retail', name: 'Kapi', realm: 'Argent Dawn', classId: 'ROGUE', specId: 'subtlety' };

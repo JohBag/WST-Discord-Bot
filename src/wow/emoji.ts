@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import type { Client } from 'discord.js';
-import log from '../../core/log.js';
+import log from '../core/log.js';
 import { decodeBlp, encodePng, squareToContent } from './texture.js';
 
 // The post's icons as emoji on Botty's own Discord application, so posts can show them in any
@@ -70,8 +70,8 @@ export const markIcons: Record<MarkIcon, { name: string } & IconSource> = {
 	ready: { name: 'ready', fileId: 136814, margin: 7 }, // readycheck-ready.blp
 };
 
-// The repo's top folder, from dist/features/events/ where this runs
-const repoRoot = new URL('../../../', import.meta.url);
+// The repo's top folder, from dist/wow/ where this runs
+const repoRoot = new URL('../../', import.meta.url);
 
 // Shown as a set or not at all, so the role headings never mix our icons with the standard emoji,
 // nor do Tentative and Absent. The tick is only on event posts, so it stands alone

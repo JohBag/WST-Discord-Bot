@@ -4,8 +4,8 @@ import log from '../core/log.js';
 import getUsername from '../core/get-username.js';
 import { registerVote } from '../features/votes/votes.js';
 import { handlePanelInteraction, panelPrefix } from '../features/music/panel.js';
-import { charactersPrefix, handleCharacterInteraction } from '../features/events/character-panel.js';
-import { handleEventInteraction } from '../features/events/event-actions.js';
+import { charactersPrefix, handleCharacterInteraction } from '../features/characters/character-panel.js';
+import { handleEventInteraction } from '../features/events/actions.js';
 import { eventPrefix } from '../features/events/post.js';
 import { handleReminderInteraction, remindersPrefix } from '../features/reminders/actions.js';
 import UserError from '../core/user-error.js';
@@ -24,42 +24,38 @@ async function replyError(interaction: RepliableInteraction, content: string): P
 	}
 }
 
+// Which feature a button, menu or form belongs to, by how its ID starts
+interface Route {
+	prefix: string;
+	name: string;
+	handle: (interaction: any) => Promise<void>;
+	// What the member is told when it fails. Left out for a feature that tells them itself
+	failed?: string;
+}
+
+const routes: Route[] = [
+	{ prefix: panelPrefix, name: 'music panel', handle: handlePanelInteraction },
+	{ prefix: charactersPrefix, name: 'character panel', handle: handleCharacterInteraction, failed: 'Something went wrong with your characters.' },
+	{ prefix: eventPrefix, name: 'event sign-ups', handle: handleEventInteraction, failed: 'Something went wrong with that event.' },
+	{ prefix: remindersPrefix, name: 'reminders', handle: handleReminderInteraction, failed: 'Something went wrong with that reminder.' },
+];
+
 export default {
 	name: 'interactionCreate',
 	async execute(interaction: Interaction) {
-		if ((interaction.isButton() || interaction.isStringSelectMenu()) && interaction.customId.startsWith(panelPrefix)) {
-			await handlePanelInteraction(interaction);
-			return;
-		}
-
-		if ((interaction.isButton() || interaction.isStringSelectMenu() || interaction.isModalSubmit()) && interaction.customId.startsWith(charactersPrefix)) {
-			try {
-				await handleCharacterInteraction(interaction);
-			} catch (error) {
-				log.error(`Error in character panel (${interaction.customId}): ${error}`);
-				await replyError(interaction, 'Something went wrong with your characters.');
+		if (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isModalSubmit()) {
+			const route = routes.find(r => interaction.customId.startsWith(r.prefix));
+			if (route) {
+				try {
+					await route.handle(interaction);
+				} catch (error) {
+					log.error(`Error in ${route.name} (${interaction.customId}): ${error}`);
+					if (route.failed) {
+						await replyError(interaction, route.failed);
+					}
+				}
+				return;
 			}
-			return;
-		}
-
-		if ((interaction.isButton() || interaction.isStringSelectMenu() || interaction.isModalSubmit()) && interaction.customId.startsWith(eventPrefix)) {
-			try {
-				await handleEventInteraction(interaction);
-			} catch (error) {
-				log.error(`Error in event sign-ups (${interaction.customId}): ${error}`);
-				await replyError(interaction, 'Something went wrong with that event.');
-			}
-			return;
-		}
-
-		if (interaction.isStringSelectMenu() && interaction.customId.startsWith(remindersPrefix)) {
-			try {
-				await handleReminderInteraction(interaction);
-			} catch (error) {
-				log.error(`Error in reminders (${interaction.customId}): ${error}`);
-				await replyError(interaction, 'Something went wrong with that reminder.');
-			}
-			return;
 		}
 
 		// Vote buttons use the option text as their ID, so they get everything else

@@ -1,5 +1,5 @@
 import { load, save } from '../../core/storage.js';
-import { fromWallClock, wallClock } from '../events/when.js';
+import { fromWallClock, wallClock } from '../../core/when.js';
 
 // The guessing game's state, in the git-ignored config/weekly-word.json so it survives
 // restarts, and the rules on words and turns. The word itself is only saved as its ID in the list

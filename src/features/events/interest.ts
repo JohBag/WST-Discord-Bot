@@ -2,11 +2,10 @@ import { GuildScheduledEventStatus } from 'discord.js';
 import type { Client, GuildMember, GuildScheduledEvent, PartialGuildScheduledEvent, User } from 'discord.js';
 import log from '../../core/log.js';
 import { guildOf, postUrl } from './calendar.js';
-import { homeRealm } from './character-panel.js';
-import { characterName, charactersOf, gameName, loadCharacters } from './characters.js';
-import type { Character } from './characters.js';
-import { updatePost } from './event-actions.js';
-import { findClass, findSpec, signupRolesOf } from './games.js';
+import { characterName, charactersOf, homeRealm, loadCharacters } from '../characters/characters.js';
+import type { Character } from '../characters/characters.js';
+import { updatePost } from './post-updates.js';
+import { findClass, findSpec, gameName, signupRolesOf } from '../../wow/games.js';
 import { lastRole, loadEvents, respond, saveEvents, signupChoices, withdraw } from './store.js';
 import type { EventStore, RaidEvent, SignupChoice, SignupStatus } from './store.js';
 

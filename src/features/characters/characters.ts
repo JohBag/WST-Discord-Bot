@@ -1,8 +1,9 @@
 import { randomUUID } from 'crypto';
+import { config } from '../../core/config.js';
 import { load, save } from '../../core/storage.js';
-import { euRealms } from './eu-realms.js';
-import { findClass, findSpec, games } from './games.js';
-import type { GameId } from './games.js';
+import { euRealms } from '../../wow/eu-realms.js';
+import { findClass, findSpec } from '../../wow/games.js';
+import type { GameId } from '../../wow/games.js';
 
 // A member's saved character. Sign-ups point at one, so the export carries the name to invite
 export interface Character {
@@ -222,8 +223,9 @@ export function setMain(store: CharacterStore, userId: string, id: string): Resu
 	return character;
 }
 
-export function gameName(game: GameId): string {
-	return games[game].name;
+// The realm left off names: the guild's own in retail. Forever has none
+export function homeRealm(game: GameId): string {
+	return game === 'retail' ? config.events?.realm ?? '' : '';
 }
 
 // Saved in the git-ignored config/characters.json

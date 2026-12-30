@@ -1,5 +1,5 @@
 import log from './log.js';
-import type { TextBasedChannel, SendableChannels, EmbedBuilder, ActionRowBuilder, Message as DiscordMessage, MessageMentionOptions } from 'discord.js';
+import type { SendableChannels, EmbedBuilder, ActionRowBuilder, Message as DiscordMessage, MessageMentionOptions } from 'discord.js';
 
 interface FileAttachment {
 	attachment: string;

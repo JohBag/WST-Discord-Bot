@@ -1,8 +1,8 @@
 import { randomUUID } from 'crypto';
 import { load, save } from '../../core/storage.js';
-import { findSpec, games, signupRoleOf, signupRolesOf } from './games.js';
-import type { GameId, SignupRole } from './games.js';
-import type { Character } from './characters.js';
+import { findSpec, games, signupRoleOf, signupRolesOf } from '../../wow/games.js';
+import type { GameId, SignupRole } from '../../wow/games.js';
+import type { Character } from '../characters/characters.js';
 
 export type EventKind = 'raid' | 'event';
 // Signed up and Late are in the roster. Tentative and Absent are listed under it

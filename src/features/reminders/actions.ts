@@ -1,7 +1,8 @@
-import { ActionRowBuilder, PermissionFlagsBits, StringSelectMenuBuilder } from 'discord.js';
-import type { Client, EmbedBuilder, Guild, InteractionEditReplyOptions, MessageActionRowComponentBuilder, Role, StringSelectMenuInteraction } from 'discord.js';
-import { config } from '../../core/config.js';
+import { PermissionFlagsBits, StringSelectMenuBuilder } from 'discord.js';
+import type { Client, EmbedBuilder, Guild, InteractionEditReplyOptions, Role, StringSelectMenuInteraction } from 'discord.js';
+import { row } from '../../core/components.js';
 import log from '../../core/log.js';
+import { isOfficer } from '../../core/officer.js';
 import UserError from '../../core/user-error.js';
 import { confirmationCard, listCard, menuLabel, shorten } from './format.js';
 import type { CardState } from './format.js';
@@ -24,10 +25,6 @@ export interface SetRequest {
 	channelId: string;
 	messageId?: string;
 	isOfficer: boolean;
-}
-
-export function isOfficerMember(member: { roles: { cache: { has(id: string): boolean } } } | null | undefined): boolean {
-	return !!member?.roles.cache.has(config.roles.officer);
 }
 
 // Whether @here pings in the channel. A thread takes its parent's permissions, and a channel not
@@ -94,7 +91,7 @@ export function listView(userId: string, channelId: string, isOfficer: boolean, 
 		.setCustomId(`${remindersPrefix}cancel:${channelId}`)
 		.setPlaceholder('Cancel a reminder')
 		.addOptions(cancellable.map(r => ({ label: menuLabel(r), value: String(r.number) })));
-	return { ...reply, components: [new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(menu)] };
+	return { ...reply, components: [row(menu)] };
 }
 
 // Turns the card that confirmed a reminder grey, saying it was sent or cancelled. A card that's
@@ -121,11 +118,11 @@ export async function updateCard(client: Client, reminder: Reminder, state: Card
 // The cancel menu under the list
 export async function handleReminderInteraction(interaction: StringSelectMenuInteraction): Promise<void> {
 	const channelId = interaction.customId.split(':')[2] ?? interaction.channelId;
-	const isOfficer = interaction.inCachedGuild() && isOfficerMember(interaction.member);
+	const byOfficer = isOfficer(interaction);
 	const store = loadReminders();
 	let notice: string;
 	try {
-		const cancelled = cancelReminder(store, Number(interaction.values[0]), interaction.user.id, isOfficer);
+		const cancelled = cancelReminder(store, Number(interaction.values[0]), interaction.user.id, byOfficer);
 		saveReminders(store);
 		log(`Reminder #${cancelled.number} cancelled by ${interaction.user.username}`);
 		notice = `Cancelled reminder #${cancelled.number}: ${shorten(cancelled.text, 80)}`;
@@ -136,7 +133,7 @@ export async function handleReminderInteraction(interaction: StringSelectMenuInt
 		}
 		notice = error.message;
 	}
-	await interaction.update(listView(interaction.user.id, channelId, isOfficer, notice) as any);
+	await interaction.update(listView(interaction.user.id, channelId, byOfficer, notice) as any);
 }
 
 // For chat: the asker's reminders and the channel's, as a message everyone sees, so only those that

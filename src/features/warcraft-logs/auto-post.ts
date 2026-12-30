@@ -6,7 +6,7 @@ import { exists, load, save } from '../../core/storage.js';
 import { embedReport, isLive } from './embed.js';
 import { findRaidNights } from './raids.js';
 import { linkLog } from '../events/logs.js';
-import { updatePost } from '../events/event-actions.js';
+import { updatePost } from '../events/post-updates.js';
 import type { RaidNight, Report } from './raids.js';
 
 // A raid posted to the log channel, kept so later polls edit it instead of posting again

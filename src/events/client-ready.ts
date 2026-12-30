@@ -1,8 +1,8 @@
 import log from '../core/log.js';
 import { config } from '../core/config.js';
 import { startAutoPost } from '../features/warcraft-logs/auto-post.js';
-import { syncEmoji } from '../features/events/emoji.js';
-import { startEventTimer } from '../features/events/event-actions.js';
+import { syncEmoji } from '../wow/emoji.js';
+import { startEventTimer } from '../features/events/timer.js';
 import { startReminderTimer } from '../features/reminders/deliver.js';
 import { startWeeklyWord } from '../features/weekly-word/game.js';
 import type { Client } from 'discord.js';

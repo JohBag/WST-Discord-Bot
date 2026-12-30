@@ -1,7 +1,8 @@
 import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
 import type { ChatInputCommandInteraction } from 'discord.js';
+import { isOfficerMember } from '../core/officer.js';
 import UserError from '../core/user-error.js';
-import { isOfficerMember, listView, setReminder } from '../features/reminders/actions.js';
+import { listView, setReminder } from '../features/reminders/actions.js';
 import { confirmationCard } from '../features/reminders/format.js';
 import { maxTextLength } from '../features/reminders/store.js';
 import type { ReminderTarget } from '../features/reminders/store.js';

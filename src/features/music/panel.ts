@@ -7,6 +7,7 @@ import type {
 	StringSelectMenuInteraction,
 	VoiceBasedChannel,
 } from 'discord.js';
+import { row } from '../../core/components.js';
 import log from '../../core/log.js';
 import UserError from '../../core/user-error.js';
 import { allSongsId, listPlaylists, trackId } from './library.js';
@@ -50,10 +51,6 @@ const panels = new Map<string, Map<string, Panel>>();
 export interface PanelContent {
 	embeds: EmbedBuilder[];
 	components: ActionRowBuilder<MessageActionRowComponentBuilder>[];
-}
-
-function row(...components: MessageActionRowComponentBuilder[]): ActionRowBuilder<MessageActionRowComponentBuilder> {
-	return new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...components);
 }
 
 // Whether pressing Play would start something other than what is playing

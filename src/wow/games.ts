@@ -102,3 +102,7 @@ export function findClass(game: GameId, classId: string): WowClass | undefined {
 export function findSpec(game: GameId, classId: string, specId: string): Spec | undefined {
 	return findClass(game, classId)?.specs.find(s => s.id === specId);
 }
+
+export function gameName(game: GameId): string {
+	return games[game].name;
+}

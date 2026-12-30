@@ -1,4 +1,5 @@
-// What the model can ask the bot to do. Raid logs are not here: they are posted automatically., as JSON Schema that both Gemini and Claude accept
+// What the model can ask the bot to do, as JSON Schema that both Gemini and Claude accept. Raid logs
+// are not here: they are posted automatically
 
 export interface ToolDefinition {
 	name: string;

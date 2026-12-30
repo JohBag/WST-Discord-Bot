@@ -1,5 +1,5 @@
-import { realmForInvite } from './characters.js';
-import { findSpec } from './games.js';
+import { realmForInvite } from '../characters/characters.js';
+import { findSpec } from '../../wow/games.js';
 import type { RaidEvent, Signup } from './store.js';
 
 // The roster as JSON for the Raid-Helper Helper addon (/rhh in game), which invites everyone in it

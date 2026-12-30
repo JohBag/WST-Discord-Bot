@@ -1,10 +1,10 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from 'discord.js';
 import type { APIEmbedField } from 'discord.js';
-import { gameName, realmKey } from './characters.js';
-import { findSpec, signupRoleOf, signupRoles, signupRolesOf } from './games.js';
-import type { SignupRole } from './games.js';
-import { iconSpecId } from './emoji.js';
-import type { MarkIcon } from './emoji.js';
+import { realmKey } from '../characters/characters.js';
+import { findSpec, gameName, signupRoleOf, signupRoles, signupRolesOf } from '../../wow/games.js';
+import type { SignupRole } from '../../wow/games.js';
+import { iconSpecId } from '../../wow/emoji.js';
+import type { MarkIcon } from '../../wow/emoji.js';
 import type { RaidEvent, Signup, SignupStatus } from './store.js';
 
 // IDs are event:<event ID>:<action>

@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { addCharacter } from './characters.js';
-import type { CharacterStore } from './characters.js';
+import { addCharacter } from '../characters/characters.js';
+import type { CharacterStore } from '../characters/characters.js';
 import { interestChoice } from './interest.js';
 import { createEvent, respond, signupChoices } from './store.js';
 

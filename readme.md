@@ -6,10 +6,12 @@ A custom AI-powered Discord bot developed for the World of Warcraft guild 'Warse
 
 * **AI chat:** Talk to the bot by mentioning it or using its nickname. It can also generate pictures, start votes and look things up on the web when asked.
 * **Warcraft Logs:** New raids are posted automatically and updated while they are being live-logged. `/log` posts a summary of any report: bosses killed, best pulls and who took part. Raids uploaded as personal logs by the uploaders listed in `config.json` count too.
+* **Raid and event sign-ups:** Officers post a raid or event with `/event create`, for WoW retail or WoW Forever, once or every week. Members sign up with one click as the character they saved with `/characters`, and the post lists tanks, healers and DPS with their spec. Each post gets an entry in the server's Events tab, a ping an hour before the start, and an export for inviting the raid in game. Details in `docs/events.md`.
 * **Reminders:** `/remind` sets a reminder (`2h`, `fri 19:30`) that Botty posts in the channel with a ping, in his own words. Officers can also remind the channel or a role. `/reminders` shows and cancels them, and you can ask Botty in chat too.
 * **Votes:** `/vote` starts a vote with buttons, optionally anonymous, and `/vote-edit` adds options to one.
 * **Music:** `/music` opens a private control panel for playing songs from the `music/` folder in your voice channel: play/pause, skip, stop, a playlist and song picker (pick, then press Play), and a mode button to play everything, repeat one song or play a song once. Each folder inside `music/` is a playlist, and "All songs" plays everything shuffled.
-* **New members:** Gives people who join the server a starting role.
+* **Guess the Word:** A guessing game in one channel. Botty picks something from Warcraft and members ask yes/no questions about it until someone names it. Details in `docs/weekly-word.md`.
+* **Ranks:** New members get a starting role. Officers move members up or down a rank with `/promote` and `/demote`, or by right-clicking a member.
 
 ## Prerequisites
 
