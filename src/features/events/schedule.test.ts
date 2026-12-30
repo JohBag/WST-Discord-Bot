@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildEventModal } from './form.js';
-import { eventForLog, logUrl } from './logs.js';
+import { eventForLog, isTheirLog, logUrl } from './logs.js';
 import { overlap } from './logs.js';
 import { reminderDue, reminderMessages, reminderPings, remindersStale, reminderText } from './reminders.js';
 import { applyToLaterWeeks, createSeries, dueStarts, passedWeek, seriesEvent, shiftLike, weekAfter } from './series.js';
@@ -240,5 +240,17 @@ describe('the Repeat choice', () => {
 		assert.deepEqual(create.components[2].component.options.map((o: any) => [o.label, !!o.default]), [["Doesn't repeat", true], ['Every week', false]]);
 		const edit = buildEventModal('retail', 'raid', { existing: raid() }).toJSON() as any;
 		assert.deepEqual(edit.components.map((c: any) => c.label), ['Title', 'Start', 'Description']);
+	});
+});
+
+describe('a log given with /log', () => {
+	it('is the raid\'s when at least half of those signed up are in it', () => {
+		const event = createEvent({ game: 'retail', kind: 'raid', title: 'Raid', description: '', start: 0, leaderId: '1', leaderName: 'Tovi', channelId: 'c' });
+		assert.equal(isTheirLog(event, ['Tovi']), false);
+		for (const [i, name] of ['Tovi', 'Brakka', 'Anwen'].entries()) {
+			respond(event, String(i), name, 'signed').character = { id: name, name, realm: '', classId: 'MAGE', specId: 'fire', role: 'DPS' };
+		}
+		assert.equal(isTheirLog(event, ['tovi', 'Brakka', 'Stranger']), true);
+		assert.equal(isTheirLog(event, ['Tovi', 'Stranger']), false);
 	});
 });

@@ -1,13 +1,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { groupRaidNights, isRaid } from './raids.js';
+import { groupRaidNights, isRaid, reportCode } from './raids.js';
 import type { Fight, Report } from './raids.js';
 
 const hour = 60 * 60 * 1000;
 const raidStart = Date.UTC(2026, 9, 14, 18, 30);
 
 function fight(difficulty: number, id = 1): Fight {
-	return { id, name: 'Boss', difficulty, kill: false, fightPercentage: 50 };
+	return { id, name: 'Boss', difficulty, kill: false, fightPercentage: 50, startTime: 0 };
 }
 
 function report(code: string, overrides: Partial<Report> = {}): Report {
@@ -79,5 +79,21 @@ describe('groupRaidNights', () => {
 	it('should drop non-raid reports and duplicates of the same code', () => {
 		const nights = groupRaidNights([report('raid'), report('raid'), report('dungeon', { fights: [fight(10)] })]);
 		assert.deepEqual(nights.map(night => night.codes), [['raid']]);
+	});
+});
+
+describe('reportCode', () => {
+	it('should read the code from a link to any page of a log, or on its own', () => {
+		const code = 'aB3dE6gH9jK2mN5p';
+		for (const text of [code, ` ${code} `, `https://www.warcraftlogs.com/reports/${code}`, `https://www.warcraftlogs.com/reports/${code}/`, `https://www.warcraftlogs.com/reports/${code}?fight=3&type=damage-done`, `https://www.warcraftlogs.com/reports/${code}#fight=last`]) {
+			assert.equal(reportCode(text), code, text);
+		}
+		assert.equal(reportCode(`https://www.warcraftlogs.com/reports/a:${code}`), `a:${code}`);
+	});
+
+	it('should turn down anything else', () => {
+		for (const text of ['', 'last night', 'https://www.warcraftlogs.com/guild/eu/aggramar', 'https://www.warcraftlogs.com/reports/']) {
+			assert.equal(reportCode(text), undefined, text);
+		}
 	});
 });

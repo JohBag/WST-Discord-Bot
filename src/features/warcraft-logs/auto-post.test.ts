@@ -14,7 +14,7 @@ const report: Report = {
 	zone: { id: 53, name: 'The Venomous Abyss' },
 	owner: { id: 1, name: 'Uploader' },
 	guild: { id: 66538 },
-	fights: [{ id: 1, name: 'Boss', difficulty: 4, kill: true, fightPercentage: 0 }],
+	fights: [{ id: 1, name: 'Boss', difficulty: 4, kill: true, fightPercentage: 0, startTime: 10 * 60 * 1000 }],
 };
 
 function posted(overrides: Partial<PostedRaid> = {}): PostedRaid {
@@ -38,6 +38,19 @@ describe('findPostedRaid', () => {
 	it('should match a new report of an already posted raid', () => {
 		const night: RaidNight = { report: { ...report, code: 'later-upload' }, codes: ['later-upload'] };
 		assert.ok(findPostedRaid([posted()], night));
+	});
+
+	it('should only match a log given with /log when it shares a pull', () => {
+		const pulls = [{ boss: 'Boss', at: raidStart + 10 * 60 * 1000 + 5000 }];
+		const given: RaidNight = { report: { ...report, code: 'other' }, codes: ['other'] };
+		assert.ok(findPostedRaid([posted({ pulls })], given, true));
+		const pickup: RaidNight = { report: { ...report, code: 'pickup', fights: [{ ...report.fights[0], startTime: 45 * 60 * 1000 }] }, codes: ['pickup'] };
+		assert.equal(findPostedRaid([posted({ pulls })], pickup, true), undefined);
+	});
+
+	it('should not take a pick-up raid posted with /log for the guild\'s own', () => {
+		const pickup = posted({ codes: ['pickup'], given: ['pickup'], pulls: [{ boss: 'Boss', at: raidStart + hour }] });
+		assert.equal(findPostedRaid([pickup], { report, codes: ['abc'] }), undefined);
 	});
 
 	it('should not match a raid on another day', () => {

@@ -1,6 +1,9 @@
 import { secrets } from '../../core/config.js';
 import log from '../../core/log.js';
 
+// A request that never answers would hold up /log and the checks waiting behind it
+const requestTimeout = 30 * 1000;
+
 let cachedToken: string | null = null;
 let tokenExpiry: number = 0;
 
@@ -11,6 +14,7 @@ async function getAccessToken(): Promise<string> {
 
 	const response = await fetch('https://www.warcraftlogs.com/oauth/token', {
 		method: 'POST',
+		signal: AbortSignal.timeout(requestTimeout),
 		headers: {
 			'Authorization': 'Basic ' + btoa(secrets.keys.warcraftLogs!)
 		},
@@ -34,6 +38,7 @@ export async function sendQuery(query: string, variables: Record<string, any> = 
 
 	const response = await fetch('https://www.warcraftlogs.com/api/v2/client', {
 		method: 'POST',
+		signal: AbortSignal.timeout(requestTimeout),
 		headers: {
 			'Content-Type': 'application/json',
 			'Authorization': 'Bearer ' + accessToken

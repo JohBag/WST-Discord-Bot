@@ -5,25 +5,12 @@ import type { Section } from '../../core/embed.js';
 import { realmKey } from '../characters/characters.js';
 import { findSpec, gameName, signupRoleOf, signupRoles, signupRolesOf } from '../../wow/games.js';
 import type { SignupRole } from '../../wow/games.js';
-import { iconSpecId } from '../../wow/emoji.js';
-import type { MarkIcon } from '../../wow/emoji.js';
+import { iconSpecId, roleHeadings } from '../../wow/emoji.js';
+import type { Mark, MarkIcon } from '../../wow/emoji.js';
 import type { RaidEvent, Signup, SignupStatus } from './store.js';
 
 // IDs are event:<event ID>:<action>
 export const eventPrefix = 'event:';
-
-// The role icons and the ready check's marks where they're uploaded, the standard emoji while they
-// aren't
-interface Mark {
-	icon: MarkIcon;
-	emoji: string;
-}
-
-export const roleHeadings: Record<SignupRole, Mark & { label: string }> = {
-	Tank: { icon: 'tank', emoji: '🛡️', label: 'Tanks' },
-	Healer: { icon: 'healer', emoji: '💚', label: 'Healers' },
-	DPS: { icon: 'dps', emoji: '⚔️', label: 'DPS' },
-};
 
 const listedStatuses: (Mark & { status: SignupStatus; label: string })[] = [
 	{ status: 'tentative', icon: 'tentative', emoji: '❔', label: 'Tentative' },

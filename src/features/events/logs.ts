@@ -12,6 +12,8 @@ export interface LoggedNight {
 	code: string;
 	startTime: number;
 	endTime: number;
+	// The characters in it, given with a log from /log, which can be another group's
+	names?: string[];
 }
 
 const margin = 60 * 60 * 1000;
@@ -33,17 +35,32 @@ export function eventForLog(store: EventStore, night: LoggedNight): RaidEvent | 
 		.sort((a, b) => Math.abs(a.start - night.startTime) - Math.abs(b.start - night.startTime))[0];
 }
 
-// Called by the auto-post for each raid night it handles. updatePost redraws the sign-up post
+// Whether at least half of the characters signed up are in the log. Names in a log have no realm
+export function isTheirLog(event: RaidEvent, names: string[]): boolean {
+	const inLog = new Set(names.map(name => name.toLowerCase()));
+	const signedUp = event.signups.filter(s => s.character && (s.status === 'signed' || s.status === 'late'));
+	return signedUp.length > 0 && signedUp.filter(s => inLog.has(s.character!.name.toLowerCase())).length >= signedUp.length / 2;
+}
+
+// Called for each raid night the auto-post handles, and for logs posted with /log. updatePost redraws the sign-up post
 export async function linkLog(client: Client, night: LoggedNight, updatePost: (client: Client, eventId: string) => Promise<void>): Promise<void> {
 	const store = loadEvents();
 	const event = eventForLog(store, night);
 	const url = logUrl(night.code);
-	if (!event || event.logUrl === url) {
+	if (!event || (night.names && !isTheirLog(event, night.names))) {
 		return;
 	}
 	// Two logs near one raid (a crashed logger, an alt run before it): the one covering more of the
 	// raid keeps the link, so it doesn't switch back and forth on every poll
 	const covered = overlap(event, night);
+	if (event.logUrl === url) {
+		// A log still being written covers more each time
+		if (covered > (event.logOverlap ?? 0)) {
+			event.logOverlap = covered;
+			saveEvents(store);
+		}
+		return;
+	}
 	if (event.logUrl && (event.logOverlap ?? 0) >= covered) {
 		return;
 	}

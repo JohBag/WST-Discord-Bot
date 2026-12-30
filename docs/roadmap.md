@@ -3,6 +3,18 @@
 What's built, what's parked and why. Newest first. This repo is public: describe situations, never
 quote guild members or name them.
 
+## 2026-12-30: Votes and logs in line with the sign-up posts
+
+The oldest features now work and look like the raid sign-ups. Details in `docs/votes.md` and
+`docs/warcraft-logs.md`.
+
+- **Votes** start from a form and are edited and closed with Manage on the post, by whoever started them
+  or an officer. The post shows counts, how many voted and who started it. `/vote-edit` is gone.
+- **Log posts** use the sign-ups' role names, icons, colours and dates, and mark which bosses died.
+  `/log` takes a link, and updates a raid's post instead of adding a second one.
+- **The code they share** moved out of the events feature: `src/core` for posts, forms and embeds, `src/wow`
+  for classes, specs and icons.
+
 ## 2026-12-30: Guess the Word, one word after another
 
 The next word now comes within a minute of the last one being named, instead of on Monday, and everyone gets a

@@ -14,12 +14,12 @@ export default {
 	async execute(client: Client) {
 		log('Ready!');
 
-		if (config.warcraftLogs.autoPost) {
-			startAutoPost(client);
-		}
-
 		// The icons sync in the background, so a slow first upload doesn't hold up the timers
-		startEventTimer(client, syncEmoji(client));
+		const iconsReady = syncEmoji(client);
+		if (config.warcraftLogs.autoPost) {
+			startAutoPost(client, iconsReady);
+		}
+		startEventTimer(client, iconsReady);
 		startReminderTimer(client);
 		startWeeklyWord(client);
 	},

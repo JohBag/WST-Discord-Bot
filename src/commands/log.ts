@@ -1,24 +1,24 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction } from 'discord.js';
-import type { SendableChannels } from 'discord.js';
-import createWarcraftLog from '../features/warcraft-logs/warcraft-logs.js';
+import { InteractionContextType, SlashCommandBuilder } from 'discord.js';
+import type { ChatInputCommandInteraction } from 'discord.js';
+import { postLog } from '../features/warcraft-logs/auto-post.js';
+import { reportCode } from '../features/warcraft-logs/raids.js';
 import UserError from '../core/user-error.js';
 import type { BotCommand } from '../types.js';
 
 export default {
 	data: new SlashCommandBuilder()
 		.setName('log')
-		.setDescription('Fetches the Warcraft Logs report')
+		.setDescription('Post a raid log from Warcraft Logs. Guild logs are posted by themselves')
+		.setContexts(InteractionContextType.Guild)
 		.addStringOption(option =>
-			option.setName('id')
-				.setDescription('The report ID (seen in the URL)')
+			option.setName('link')
+				.setDescription('Link to the log, or its ID')
 				.setRequired(true)),
 	async execute(interaction: ChatInputCommandInteraction) {
-		const id = interaction.options.getString('id')!;
-		const message = await createWarcraftLog(interaction as any, id);
-		if (!message.success) {
-			throw new UserError(message.text);
+		const code = reportCode(interaction.options.getString('link', true));
+		if (!code) {
+			throw new UserError("That doesn't look like a Warcraft Logs link. It should look like https://www.warcraftlogs.com/reports/ followed by the log's ID.");
 		}
-		// Post in the configured log channel, or here if there is none
-		await message.send((message.channel ?? interaction.channel) as SendableChannels);
+		return postLog(interaction.client, code, interaction.channelId);
 	},
 } satisfies BotCommand;

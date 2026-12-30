@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import type { Client } from 'discord.js';
 import log from '../core/log.js';
+import type { SignupRole } from './games.js';
 import { decodeBlp, encodePng, squareToContent } from './texture.js';
 
 // The post's icons as emoji on Botty's own Discord application, so posts can show them in any
@@ -52,6 +53,19 @@ export function specEmojiName(classId: string, specId: string): string {
 // and the ready check's marks from the game. Those are game textures rather than icons, so they come
 // from the game files (wago.tools serves them by file ID)
 export type MarkIcon = 'tank' | 'healer' | 'dps' | 'tentative' | 'absent' | 'ready';
+
+// The role icons and the ready check's marks where they're uploaded, the standard emoji while they
+// aren't
+export interface Mark {
+	icon: MarkIcon;
+	emoji: string;
+}
+
+export const roleHeadings: Record<SignupRole, Mark & { label: string }> = {
+	Tank: { icon: 'tank', emoji: '🛡️', label: 'Tanks' },
+	Healer: { icon: 'healer', emoji: '💚', label: 'Healers' },
+	DPS: { icon: 'dps', emoji: '⚔️', label: 'DPS' },
+};
 
 type IconSource =
 	// A PNG in the repo, from its top folder
