@@ -20,8 +20,8 @@ const client = new Client({
 		GatewayIntentBits.GuildScheduledEvents,
 	],
 	// Without these, an Interested click from a member or entry not in the cache (an offline member,
-	// say) isn't reported at all
-	partials: [Partials.User, Partials.GuildScheduledEvent],
+	// say) and a deleted post from before the last restart aren't reported at all
+	partials: [Partials.User, Partials.GuildScheduledEvent, Partials.Message],
 });
 
 function safeHandler(handler: (...args: any[]) => Promise<void>) {

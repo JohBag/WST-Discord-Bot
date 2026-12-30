@@ -116,15 +116,6 @@ export interface BotEvent {
 	execute(...args: any[]): Promise<void>;
 }
 
-export interface Vote {
-	title: string;
-	description?: string;
-	options: Record<string, number | Record<string, string>>;
-	voters: string[];
-	anonymity: boolean;
-	creatorId?: string;
-}
-
 declare module 'discord.js' {
 	interface Client {
 		commands: Collection<string, BotCommand<BotCommandInteraction>>;

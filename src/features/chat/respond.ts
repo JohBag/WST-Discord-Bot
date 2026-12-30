@@ -11,7 +11,7 @@ import { ReplyQueue } from './reply-queue.js';
 import { isAnyoneTyping } from './typing.js';
 import { generateReply } from '../../ai/chat.js';
 import { generateImage } from '../../ai/gemini.js';
-import { createVote } from '../votes/votes.js';
+import { voteFromChat } from '../votes/chat-tool.js';
 import { askersFor, reminderTools } from '../reminders/chat-tools.js';
 import type { Asker } from '../reminders/chat-tools.js';
 import { askAboutWord, gameNote, isPlayedIn, looksLikeAnswer } from '../weekly-word/game.js';
@@ -109,8 +109,7 @@ async function reply(trigger: Trigger, reason: ReplyReason): Promise<number> {
 					message = await generateImage(args.prompt);
 					break;
 				case 'create_vote':
-					if (!args.title || !args.options) throw new Error('create_vote requires title and options');
-					message = await createVote(trigger as DiscordMessage, args.title, args.options, args.anonymity);
+					message = voteFromChat(args, whoAsked(await askersFor(trigger, seenUntil), picked?.map(i => read.ids[i])));
 					break;
 				case 'set_reminder':
 				case 'list_reminders':

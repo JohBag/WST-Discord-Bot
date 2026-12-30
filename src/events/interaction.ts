@@ -2,12 +2,13 @@ import { MessageFlags } from 'discord.js';
 import type { Interaction, RepliableInteraction } from 'discord.js';
 import log from '../core/log.js';
 import getUsername from '../core/get-username.js';
-import { registerVote } from '../features/votes/votes.js';
 import { handlePanelInteraction, panelPrefix } from '../features/music/panel.js';
 import { charactersPrefix, handleCharacterInteraction } from '../features/characters/character-panel.js';
 import { handleEventInteraction } from '../features/events/actions.js';
 import { eventPrefix } from '../features/events/post.js';
 import { handleReminderInteraction, remindersPrefix } from '../features/reminders/actions.js';
+import { handleVoteInteraction } from '../features/votes/actions.js';
+import { votePrefix } from '../features/votes/post.js';
 import UserError from '../core/user-error.js';
 import type { BotEvent } from '../types.js';
 
@@ -42,11 +43,16 @@ const routes: Route[] = [
 	{ prefix: remindersPrefix, name: 'reminders', handle: handleReminderInteraction, menusOnly: true, failed: 'Something went wrong with that reminder.' },
 ];
 
+// Buttons on votes from before 2026-12-30 have the option's text as their ID, so votes get every button
+// no other feature claims
+const voteRoute: Route = { prefix: votePrefix, name: 'votes', handle: handleVoteInteraction, failed: 'Something went wrong with that vote.' };
+
 export default {
 	name: 'interactionCreate',
 	async execute(interaction: Interaction) {
 		if (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isModalSubmit()) {
-			const route = routes.find(r => interaction.customId.startsWith(r.prefix) && (!r.menusOnly || interaction.isStringSelectMenu()));
+			const route = routes.find(r => interaction.customId.startsWith(r.prefix) && (!r.menusOnly || interaction.isStringSelectMenu()))
+				?? (interaction.isButton() || interaction.customId.startsWith(votePrefix) ? voteRoute : undefined);
 			if (route) {
 				try {
 					await route.handle(interaction);
@@ -58,12 +64,6 @@ export default {
 				}
 				return;
 			}
-		}
-
-		// Vote buttons use the option text as their ID, so they get everything else
-		if (interaction.isButton()) {
-			await registerVote(interaction);
-			return;
 		}
 
 		if (!interaction.isChatInputCommand() && !interaction.isUserContextMenuCommand()) {

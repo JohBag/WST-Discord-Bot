@@ -20,7 +20,7 @@ export function selectTools(allowed: boolean | string[]): ToolDefinition[] {
 export const wordTool = 'ask_about_word';
 export const reminderTools = ['set_reminder', 'list_reminders', 'cancel_reminder'];
 
-// Who asked, for the reminder and guessing game tools: several people may have pinged Botty in the messages one reply answers
+// Who asked, for the reminder, vote and guessing game tools: several people may have pinged Botty in the messages one reply answers
 const asker = {
 	type: 'string',
 	description: 'The name of the person asking, exactly as written before their message.',
@@ -62,20 +62,26 @@ export const tools: ToolDefinition[] = [
 		parameters: {
 			type: 'object',
 			properties: {
+				asker,
 				title: {
 					type: 'string',
 					description: 'The title of the vote.',
 				},
 				options: {
-					type: 'string',
-					description: 'Comma-separated list of options (max 25).',
+					type: 'array',
+					items: { type: 'string' },
+					description: 'The options, at most 24 of at most 80 characters each.',
 				},
-				anonymity: {
+				one_pick: {
 					type: 'boolean',
-					description: 'Whether to hide voter names and use a score system instead (default: false).',
+					description: 'Whether each member can pick only one option (default: false, as many as they like).',
+				},
+				hide_names: {
+					type: 'boolean',
+					description: 'Whether to show only the counts and not who voted for what (default: false).',
 				},
 			},
-			required: ['title', 'options'],
+			required: ['asker', 'title', 'options'],
 		},
 	},
 	{
