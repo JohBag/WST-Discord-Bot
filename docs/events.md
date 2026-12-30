@@ -57,7 +57,7 @@ without fixing a single name.
 - **Melee and ranged are one DPS role** (2026-11-16). The spec's own melee or ranged stays in the
   data for the addon export. Survival in Forever (melee or ranged) is then just DPS.
 - **No role targets** (2026-11-16, overturning "role limits are targets"). Headings give the count
-  only (Healers 2).
+  only, in parentheses like on votes and logs: Healers (2) (2026-12-30).
 - **Off-specs.** A saved character can have an off-spec, shown as a small extra icon on its line.
 
 ## Build steps

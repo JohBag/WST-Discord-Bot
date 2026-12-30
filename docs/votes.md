@@ -18,7 +18,8 @@ voted and whether they may pick more than one.
 - **The post:** title, "Pick as many as you like" or "Pick one", "Names are hidden" when they are, how
   many people voted, then a list per option with its count and the names in the order they voted,
   separated by commas. The footer says who started it. One button per option, and Manage. With hidden
-  names it's one line per option. When an option ends in a number, the counts are in parentheses.
+  names it's one line per option. Counts are in parentheses, or they
+  read as part of the option.
 - **Up to 24 options** of at most 80 characters: Discord allows 25 buttons, and Manage takes one.
 - **Clicking** an option picks it, and clicking it again takes it back. With one pick each, another
   option moves the vote. A click only updates the post, as on events. When names are hidden the post

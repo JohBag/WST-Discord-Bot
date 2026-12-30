@@ -59,7 +59,7 @@ describe('raidersOf', () => {
 describe('roleFields', () => {
 	it('should go DPS, Healers, Tanks with counts and spec icons', () => {
 		const fields = roleFields(raidersOf(details), emoji, () => undefined);
-		assert.deepEqual(fields.map(f => f.name), ['⚔️ DPS 3', '💚 Healers 0', '🛡️ Tanks 1']);
+		assert.deepEqual(fields.map(f => f.name), ['⚔️ DPS (3)', '💚 Healers (0)', '🛡️ Tanks (1)']);
 		assert.equal(fields[0].value, '[DEATHKNIGHT unholy] Anwen\n[HUNTER beast-mastery] Brakka\n[EVOKER devastation] Kelda');
 		assert.equal(fields[1].value, '-');
 	});

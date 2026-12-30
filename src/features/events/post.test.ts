@@ -48,11 +48,11 @@ describe('buildPostEmbed', () => {
 		assert.equal(embed.description, `Bring flasks.\n\n<t:${stamp}:F> (<t:${stamp}:R>)\n4 signed up`);
 		// No realm (Seru is on Twisting Nether) and no spec
 		assert.deepEqual(fieldsOf(filledRaid()), [
-			['🛡️ Tanks 1', ':blood: `1` **Thorvik** DiscordThorvik'],
-			['💚 Healers 1', ':restoration: `3` **Seru** (⚔️) DiscordSeru'],
-			['⚔️ DPS 2', ':subtlety: `2` **Kapi** (late) DiscordKapi\n:fury: `6` **Aidan** (🛡️) DiscordAidan'],
-			['❔ Tentative 1', ':frost: `4` Nel'],
-			['🚫 Absent 1', '`5` Stylz'],
+			['🛡️ Tanks (1)', ':blood: `1` **Thorvik** DiscordThorvik'],
+			['💚 Healers (1)', ':restoration: `3` **Seru** (⚔️) DiscordSeru'],
+			['⚔️ DPS (2)', ':subtlety: `2` **Kapi** (late) DiscordKapi\n:fury: `6` **Aidan** (🛡️) DiscordAidan'],
+			['❔ Tentative (1)', ':frost: `4` Nel'],
+			['🚫 Absent (1)', '`5` Stylz'],
 		]);
 	});
 
@@ -80,7 +80,7 @@ describe('buildPostEmbed', () => {
 		respond(event, 'u2', 'Kapi', 'tentative');
 		assert.equal(buildPostEmbed(event, context).toJSON().description, `<t:${stamp}:F> (<t:${stamp}:R>)`);
 		assert.equal(buildPostEmbed(event, context).toJSON().footer!.text, 'Forever event led by Leesha');
-		assert.deepEqual(fieldsOf(event), [['✅ Attending 1', '`1` Seru'], ['❔ Tentative 1', '`2` Kapi']]);
+		assert.deepEqual(fieldsOf(event), [['✅ Attending (1)', '`1` Seru'], ['❔ Tentative (1)', '`2` Kapi']]);
 	});
 
 	// 40 in the roster plus 15 more answers, long names, real-length icons and the longest description
@@ -224,7 +224,7 @@ describe('off-spec icon', () => {
 		signUp(event, 'u1', 'Moonkin Starfall', 'DRUID', 'balance', 'signed', 'feral');
 		signUp(event, 'u2', 'Shocky Stormcall', 'SHAMAN', 'elemental', 'signed', 'enhancement');
 		signUp(event, 'u3', 'Furyboy Ironfist', 'WARRIOR', 'fury', 'signed', 'arms');
-		assert.deepEqual(fieldsOf(event)[2], ['⚔️ DPS 3', [
+		assert.deepEqual(fieldsOf(event)[2], ['⚔️ DPS (3)', [
 			':balance: `1` **Moonkin Starfall** (🛡️) DiscordMoonkin',
 			':elemental: `2` **Shocky Stormcall** (🛡️) DiscordShocky',
 			':fury: `3` **Furyboy Ironfist** DiscordFuryboy',
@@ -249,9 +249,9 @@ describe('numbers on the post', () => {
 		withdraw(event, 'u1');
 		signUp(event, 'u1', 'Elto Blackhammer', 'WARRIOR', 'arms');
 		assert.deepEqual(fieldsOf(event).slice(2), [
-			['⚔️ DPS 1', ':arms: `3` **Elto Blackhammer** DiscordElto'],
-			['❔ Tentative 1', ':frost: `2` Nel Frostweave'],
-			['🚫 Absent 1', '`1` Stylz'],
+			['⚔️ DPS (1)', ':arms: `3` **Elto Blackhammer** DiscordElto'],
+			['❔ Tentative (1)', ':frost: `2` Nel Frostweave'],
+			['🚫 Absent (1)', '`1` Stylz'],
 		]);
 	});
 
@@ -261,8 +261,8 @@ describe('numbers on the post', () => {
 		signUp(event, 'u2', 'Nel', 'MAGE', 'frost', 'tentative');
 		respond(event, 'u3', 'Olaf', 'absence');
 		assert.deepEqual(fieldsOf(event).slice(3), [
-			['❔ Tentative 1', ':frost: `2` Nel'],
-			['🚫 Absent 2', '`1` Velwyn, `3` Olaf'],
+			['❔ Tentative (1)', ':frost: `2` Nel'],
+			['🚫 Absent (2)', '`1` Velwyn, `3` Olaf'],
 		]);
 	});
 
@@ -331,18 +331,18 @@ describe('role and ready check icons', () => {
 
 	it('should head the roles and lists with the role and ready check icons once uploaded, and mark off-spec roles with them', () => {
 		assert.deepEqual(fieldsOf(filledRaid(), wow), [
-			['<:tank:1> Tanks 1', ':blood: `1` **Thorvik** DiscordThorvik'],
-			['<:healer:1> Healers 1', ':restoration: `3` **Seru** (<:dps:1>) DiscordSeru'],
-			['<:dps:1> DPS 2', ':subtlety: `2` **Kapi** (late) DiscordKapi\n:fury: `6` **Aidan** (<:tank:1>) DiscordAidan'],
-			['<:tentative:1> Tentative 1', ':frost: `4` Nel'],
-			['<:absent:1> Absent 1', '`5` Stylz'],
+			['<:tank:1> Tanks (1)', ':blood: `1` **Thorvik** DiscordThorvik'],
+			['<:healer:1> Healers (1)', ':restoration: `3` **Seru** (<:dps:1>) DiscordSeru'],
+			['<:dps:1> DPS (2)', ':subtlety: `2` **Kapi** (late) DiscordKapi\n:fury: `6` **Aidan** (<:tank:1>) DiscordAidan'],
+			['<:tentative:1> Tentative (1)', ':frost: `4` Nel'],
+			['<:absent:1> Absent (1)', '`5` Stylz'],
 		]);
 	});
 
 	it('should head an event\'s attending list with the ready check mark', () => {
 		const event = createEvent({ game: 'retail', kind: 'event', title: 'Guild meeting', description: '', start, leaderId: 'lead', leaderName: 'Leesha', channelId: 'c' }, 0, 'e2');
 		respond(event, 'u1', 'Seru', 'signed');
-		assert.deepEqual(fieldsOf(event, wow), [['<:ready:1> Attending 1', '`1` Seru']]);
+		assert.deepEqual(fieldsOf(event, wow), [['<:ready:1> Attending (1)', '`1` Seru']]);
 	});
 });
 

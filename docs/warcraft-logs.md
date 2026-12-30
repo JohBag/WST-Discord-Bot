@@ -19,7 +19,7 @@ icons, same date. It's clear at a glance which bosses died.
 
 - **The post:** the raid's name, linking to the log. The start in each reader's own time zone. The
   bosses per difficulty, a tick for a kill, a cross and the lowest health reached for the others. Then
-  DPS, Healers and Tanks side by side, each with its icon and count, and every player with their spec's
+  DPS, Healers and Tanks side by side, each with its icon and its count in parentheses, and every player with their spec's
   icon. The footer says who logged it, and that it's live while it is.
 - **DPS, Healers, Tanks** in that order, the longest list first, so the columns look balanced. The
   sign-up posts keep Tanks first: their lists are stacked.

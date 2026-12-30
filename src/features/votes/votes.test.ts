@@ -53,7 +53,7 @@ describe('the post', () => {
 		choose(v, 'Friday', '2');
 		const embed = buildVoteEmbed(v).toJSON();
 		assert.equal(embed.description, 'Pick as many as you like\n2 voted');
-		assert.deepEqual(embed.fields!.map(f => f.name), ['Friday 2', 'Saturday 0', 'Sunday 0']);
+		assert.deepEqual(embed.fields!.map(f => f.name), ['Friday (2)', 'Saturday (0)', 'Sunday (0)']);
 		assert.equal(embed.fields![0].value, 'Member 1, Member 2');
 		assert.equal(embed.footer!.text, 'Vote by Tovi');
 		assert.equal(embed.color, 0x0099FF);
@@ -65,13 +65,8 @@ describe('the post', () => {
 			choose(v, 'Friday', String(i));
 		}
 		const embed = buildVoteEmbed(v).toJSON();
-		assert.equal(embed.description, 'Pick one\nNames are hidden\n12 voted\n\n**Friday** 12\n**Saturday** 0\n**Sunday** 0');
+		assert.equal(embed.description, 'Pick one\nNames are hidden\n12 voted\n\n**Friday** (12)\n**Saturday** (0)\n**Sunday** (0)');
 		assert.ok(!JSON.stringify(embed).includes('Member'));
-	});
-
-	it('keeps the count apart from an option that ends in a number', () => {
-		assert.deepEqual(buildVoteEmbed(vote({}, ['19:30', 'Any time'])).toJSON().fields!.map(f => f.name), ['19:30 (0)', 'Any time (0)']);
-		assert.match(buildVoteEmbed(vote({ hidden: true }, ['19:30'])).toJSON().description!, /\*\*19:30\*\* \(0\)$/);
 	});
 
 	it('turns grey with its options off once closed, but keeps Manage', () => {
@@ -206,7 +201,7 @@ describe('a vote from chat', () => {
 		const message = voteFromChat({ asker: 'Brakka', title: 'Which day?', options: ['Friday, late', 'Sunday'] }, [asker('1', 'Tovi'), asker('2', 'Brakka')]);
 		const embed = message.embeds[0].toJSON();
 		assert.equal(embed.footer!.text, 'Vote by Brakka');
-		assert.deepEqual(embed.fields!.map(f => f.name), ['Friday, late 0', 'Sunday 0']);
+		assert.deepEqual(embed.fields!.map(f => f.name), ['Friday, late (0)', 'Sunday (0)']);
 	});
 
 	it('is nobody\'s when the name matches none of several', () => {

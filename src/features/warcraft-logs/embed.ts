@@ -115,7 +115,7 @@ export function roleFields(raiders: Raider[], specEmoji = getSpecEmoji, iconOf: 
 		const { icon, emoji, label } = roleHeadings[role];
 		const value = fits ? withIcons(players) : players.map(p => p.name).join('\n').slice(0, maxField);
 		// Discord rejects empty field values
-		return { name: `${iconOf(icon) ?? emoji} ${label} ${players.length}`, value: value || '-', inline: true };
+		return { name: `${iconOf(icon) ?? emoji} ${label} (${players.length})`, value: value || '-', inline: true };
 	});
 }
 

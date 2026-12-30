@@ -133,18 +133,18 @@ function sections(event: RaidEvent, context: PostContext, withMember: boolean): 
 			const members = inRoster.filter(s => s.character && signupRoleOf(s.character.role) === role);
 			const heading = roleHeadings[role];
 			result.push({
-				heading: `${mark(context, heading)} ${heading.label} ${members.length}`,
+				heading: `${mark(context, heading)} ${heading.label} (${members.length})`,
 				lines: members.map(s => rosterLine(event, s, number(s), context, withMember)),
 				separator: '\n',
 			});
 		}
 	} else {
-		result.push({ heading: `${mark(context, attending)} Attending ${inRoster.length}`, lines: inRoster.map(s => `${number(s)} ${s.displayName}`), separator: '\n' });
+		result.push({ heading: `${mark(context, attending)} Attending (${inRoster.length})`, lines: inRoster.map(s => `${number(s)} ${s.displayName}`), separator: '\n' });
 	}
 	for (const listed of listedStatuses) {
 		const members = event.signups.filter(s => s.status === listed.status).sort(byNumber);
 		if (members.length > 0) {
-			result.push({ heading: `${mark(context, listed)} ${listed.label} ${members.length}`, lines: members.map(s => listedName(s, plainNumber(s), context, listed.status !== 'absence')), separator: ', ' });
+			result.push({ heading: `${mark(context, listed)} ${listed.label} (${members.length})`, lines: members.map(s => listedName(s, plainNumber(s), context, listed.status !== 'absence')), separator: ', ' });
 		}
 	}
 	return result;
