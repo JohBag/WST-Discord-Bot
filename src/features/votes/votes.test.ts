@@ -65,9 +65,12 @@ describe('the post', () => {
 			choose(v, 'Friday', String(i));
 		}
 		const embed = buildVoteEmbed(v).toJSON();
-		assert.equal(embed.description, 'Pick one\nNames are hidden\n12 voted');
-		assert.equal(embed.fields![0].name, 'Friday 12');
+		assert.equal(embed.description, 'Pick one\nNames are hidden\n12 voted\n\n**Friday** 12\n**Saturday** 0\n**Sunday** 0');
 		assert.ok(!JSON.stringify(embed).includes('Member'));
+	});
+
+	it('keeps the count apart from an option that ends in a number', () => {
+		assert.deepEqual(buildVoteEmbed(vote({}, ['19:30', 'Any time'])).toJSON().fields!.map(f => f.name), ['19:30 (0)', 'Any time (0)']);
 	});
 
 	it('turns grey with its options off once closed, but keeps Manage', () => {

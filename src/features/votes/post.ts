@@ -7,7 +7,7 @@ import { editPost } from '../../core/live-post.js';
 import type { LivePost } from '../../core/live-post.js';
 import Message from '../../core/message.js';
 import { countOf, loadVotes, saveVotes, splitEmoji, voterCount } from './store.js';
-import type { Vote } from './store.js';
+import type { Vote, VoteOption } from './store.js';
 
 // The vote's post, and sending and redrawing it. It follows the sign-up posts
 
@@ -25,13 +25,17 @@ export function voteButton(id: string, action: string, label: string, style = Bu
 
 export function buildVoteEmbed(vote: Vote): EmbedBuilder {
 	const voted = `${voterCount(vote)} voted`;
-	const description = vote.closed
+	const head = vote.closed
 		? `**Voting closed**\n\n${voted}`
 		: [vote.multiple ? 'Pick as many as you like' : 'Pick one', vote.hidden && 'Names are hidden', voted].filter(Boolean).join('\n');
+	// Without names the options are plain lines: as headings, each would have an empty line under it
+	const description = vote.hidden ? `${head}\n\n${vote.options.map(o => `**${o.label}** ${countOf(o)}`).join('\n')}` : head;
 	const footer = vote.creatorName ? `Vote by ${vote.creatorName}` : undefined;
-	const sections = vote.options.map(option => ({
-		heading: `${option.label} ${countOf(option)}`,
-		lines: vote.hidden ? [] : option.voters.map(v => v.name),
+	// "Friday 5" as on events, but "20:00 (5)" when an option ends in a number itself
+	const count = (option: VoteOption) => vote.options.some(o => /\d$/.test(o.label)) ? `(${countOf(option)})` : countOf(option);
+	const sections = vote.hidden ? [] : vote.options.map(option => ({
+		heading: `${option.label} ${count(option)}`,
+		lines: option.voters.map(v => v.name),
 		separator: ', ',
 	}));
 	return new EmbedBuilder()
