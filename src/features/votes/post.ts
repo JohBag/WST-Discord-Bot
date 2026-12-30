@@ -1,12 +1,14 @@
-import { ButtonBuilder, ButtonStyle, EmbedBuilder } from 'discord.js';
-import type { BaseMessageOptions, Client } from 'discord.js';
+import { ButtonBuilder, ButtonStyle } from 'discord.js';
+import type { Client } from 'discord.js';
 import { colors } from '../../core/colors.js';
 import { row } from '../../core/components.js';
-import { countHeading, withSections } from '../../core/embed.js';
+import { countHeading } from '../../core/embed.js';
+import { divider, fitLists, framedPost, listText, smallLine, text, textWithButton, titleLine } from '../../core/frame.js';
+import type { FramedPost } from '../../core/frame.js';
 import { editPost } from '../../core/live-post.js';
 import type { LivePost } from '../../core/live-post.js';
 import Message from '../../core/message.js';
-import { countOf, loadVotes, saveVotes, splitEmoji, voterCount } from './store.js';
+import { countOf, loadVotes, saveVotes, voterCount } from './store.js';
 import type { Vote } from './store.js';
 
 // The vote's post, and sending and redrawing it. It follows the sign-up posts
@@ -16,65 +18,34 @@ import type { Vote } from './store.js';
 export const votePrefix = 'vote:';
 export const onPost = 'post';
 
-const buttonsPerRow = 5;
-const maxButtons = 25;
-
 export function voteButton(id: string, action: string, label: string, style = ButtonStyle.Secondary): ButtonBuilder {
 	return new ButtonBuilder().setCustomId(`${votePrefix}${id}:${action}`).setLabel(label).setStyle(style);
 }
 
-export function buildVoteEmbed(vote: Vote): EmbedBuilder {
+export function buildVotePost(vote: Vote): FramedPost {
 	const voted = `${voterCount(vote)} voted`;
-	const head = vote.closed
-		? `**Voting closed**\n\n${voted}`
-		: [vote.multiple ? 'Pick as many as you like' : 'Pick one', vote.hidden && 'Names are hidden', voted].filter(Boolean).join('\n');
-	const footer = vote.creatorName ? `Vote by ${vote.creatorName}` : undefined;
-	const sections = vote.options.map(option => ({ heading: countHeading(option.label, countOf(option)), lines: option.voters.map(v => v.name), separator: ', ' }));
-	// Without names the options are plain lines, one under the other
-	const { description, fields } = vote.hidden
-		? { description: `${head}\n\n${sections.map(s => s.heading).join('\n')}`, fields: [] }
-		: withSections(head, [sections], vote.title.length + (footer?.length ?? 0));
-	return new EmbedBuilder()
-		.setColor(vote.closed ? colors.grey : colors.blue)
-		.setTitle(vote.title)
-		.setDescription(description)
-		.addFields(fields)
-		.setFooter(footer ? { text: footer } : null);
-}
-
-export function buildVoteButtons(vote: Vote) {
-	const buttons = vote.options.map(option => {
-		const { emoji, text } = splitEmoji(option.label);
-		const button = new ButtonBuilder().setCustomId(`${votePrefix}${onPost}:pick:${option.id}`).setStyle(ButtonStyle.Primary).setDisabled(vote.closed);
-		if (emoji) {
-			button.setEmoji(emoji);
-		}
-		return text ? button.setLabel(text) : button;
-	});
-	const rows = [];
-	for (let i = 0; i < buttons.length; i += buttonsPerRow) {
-		rows.push(buttons.slice(i, i + buttonsPerRow));
-	}
+	const head = [titleLine(vote.title), ...(vote.closed ? ['**Voting closed**', ''] : [vote.multiple ? 'Pick as many as you like' : 'Pick one']),
+		...(vote.hidden && !vote.closed ? ['Names are hidden'] : []), voted].join('\n');
+	const footer = vote.creatorName ? smallLine(`Vote by ${vote.creatorName}`) : undefined;
+	const lists = fitLists([vote.options.map(option => ({
+		heading: countHeading(option.label, countOf(option)),
+		lines: vote.hidden ? [] : option.voters.map(v => v.name),
+		separator: ', ',
+	}))], head.length + (footer?.length ?? 0));
 	const manage = voteButton(onPost, 'manage', 'Manage').setEmoji('⚙️');
-	// On its own row, or after the options when they fill every row. A vote from before with 25 options
-	// has no room for it
-	if (rows.length < maxButtons / buttonsPerRow) {
-		rows.push([manage]);
-	} else if (buttons.length < maxButtons) {
-		rows.at(-1)!.push(manage);
-	}
-	return rows.map(r => row(...r));
-}
-
-export function buildVotePost(vote: Vote): BaseMessageOptions {
-	return { embeds: [buildVoteEmbed(vote)], components: buildVoteButtons(vote), allowedMentions: { parse: [] } };
+	return framedPost(vote.closed ? colors.grey : colors.blue, [
+		text(head),
+		divider(),
+		...lists.map((list, i) => textWithButton([list.heading, listText(list)].filter(Boolean).join('\n'),
+			voteButton(onPost, `pick:${vote.options[i].id}`, 'Vote', ButtonStyle.Primary).setDisabled(vote.closed))),
+		divider(),
+		footer ? textWithButton(footer, manage) : row(manage),
+	]);
 }
 
 // The post as a message to send. The vote is saved once it's sent, under its message's ID
 export function voteMessage(vote: Vote): Message {
-	const message = new Message();
-	message.addEmbed(buildVoteEmbed(vote)).addComponents(buildVoteButtons(vote));
-	message.allowedMentions = { parse: [] };
+	const message = new Message().setPost(buildVotePost(vote));
 	message.onSend = async sent => {
 		const store = loadVotes();
 		store[sent.id] = { ...vote, channelId: sent.channelId };

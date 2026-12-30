@@ -37,11 +37,9 @@ export interface Vote {
 // By the ID of the vote's message
 export type VoteStore = Record<string, Vote>;
 
-// Discord allows 25 buttons on a message, and Manage takes one
-export const maxOptions = 24;
-// What a button's text can hold
+// Discord allows 40 blocks in a post: three per option, and seven for the rest
+export const maxOptions = 11;
 export const maxOptionLength = 80;
-// What an embed's title can hold
 export const maxTitleLength = 256;
 
 const storeFile = 'votes';
@@ -116,12 +114,9 @@ export function pick(vote: Vote, option: VoteOption, userId: string, name: strin
 	}
 }
 
-// The first custom emoji in an option, shown as its button's icon
-const customEmoji = /<a?:\w+:\d+>/;
-
-export function splitEmoji(label: string): { emoji?: string; text: string } {
-	const emoji = label.match(customEmoji)?.[0];
-	return { emoji, text: emoji ? label.replace(emoji, '').trim() : label };
+// How long an option reads: a custom emoji counts as one character, however long its code is
+function readLength(label: string): number {
+	return label.replace(/<a?:\w+:\d+>/g, '#').length;
 }
 
 // The options as typed, one per line, or what's wrong with them. The same option twice counts once
@@ -133,7 +128,7 @@ export function parseOptions(lines: string[]): string[] | { error: string } {
 	if (labels.length > maxOptions) {
 		return { error: `A vote can have ${maxOptions} options. That's ${labels.length}.` };
 	}
-	const long = labels.find(label => splitEmoji(label).text.length > maxOptionLength);
+	const long = labels.find(label => readLength(label) > maxOptionLength);
 	if (long) {
 		return { error: `An option can have ${maxOptionLength} characters. This one is longer: ${long.slice(0, 60)}...` };
 	}

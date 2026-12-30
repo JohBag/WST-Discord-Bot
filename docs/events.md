@@ -125,15 +125,13 @@ without fixing a single name.
      are bold shapes filling the whole emoji, shaded and outlined like the ready check marks next
      to them. The sword is steel so it doesn't read as Absent's red cross. Picked from three drafts
      (flat, glossy, glossy with a steel sword).
-   - **Lists in the post's text** (2026-12-30). Discord shows a field's name all in bold, so the headings
-     are part of the text. The lists go in the description, an empty line apart, up to its 4096
-     characters. A bigger roster goes in fields, which hold more but leave a wider gap.
-   - **Room:** Discord allows 6000 characters per post. A full 40-player Forever raid with 15 more
-     answers and the longest names (25 letters, 32 for server names) takes about 4900 with spec and
-     role icons, or 5500 with a 600-letter description (measured 2026-11-18). An off-spec role icon
-     adds about 30 on its line, so with off-specs on most lines the member names drop from about a
-     600-letter description, or sooner with long server names. Should it ever run out, the
-     member names go first, then the last lines of each list, replaced by "+N more". An event post
+   - **Discord's newer layout** (2026-12-30, Components V2, `core/frame.ts`), replacing the embed. The
+     buttons are inside the frame, and there's a small gap between a heading and its list, which an embed
+     can't do. Posts already up are switched when they're drawn again. Log posts stay embeds: the newer
+     layout has no columns.
+   - **Room:** Discord allows 4000 characters in a post of this layout. 30 signed up fit with the longest
+     names, server names included. On a full 40-player raid with 15 more answers the server names are
+     left out (2026-12-30: the guild isn't expected to raid with 40). When it runs out, the member names go first, then the last lines of each list, replaced by "+N more". An event post
      is one Attending list plus Tentative and Absent.
    - **Answering:** a click only updates the post, with no private reply (2026-11-16). Sign up uses
      the main. **My sign-up** opens a private view with what they're signed up as and a menu to

@@ -1,7 +1,10 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from 'discord.js';
+import { ButtonBuilder, ButtonStyle } from 'discord.js';
+import type { ActionRowBuilder, MessageActionRowComponentBuilder } from 'discord.js';
 import { colors } from '../../core/colors.js';
-import { countHeading, withSections } from '../../core/embed.js';
-import type { Section } from '../../core/embed.js';
+import { row } from '../../core/components.js';
+import { countHeading } from '../../core/embed.js';
+import { divider, fitLists, framedPost, gap, listText, smallLine, text, titleLine } from '../../core/frame.js';
+import type { FramedPost, Section } from '../../core/frame.js';
 import { realmKey } from '../characters/characters.js';
 import { findSpec, gameName, signupRoleOf, signupRoles, signupRolesOf } from '../../wow/games.js';
 import { iconSpecId, roleHeadings } from '../../wow/emoji.js';
@@ -150,46 +153,13 @@ function sections(event: RaidEvent, context: PostContext, withMember: boolean): 
 	return result;
 }
 
-export function buildPostEmbed(event: RaidEvent, context: PostContext): EmbedBuilder {
-	const start = Math.floor(event.start / 1000);
-	const inRoster = event.signups.filter(s => s.status === 'signed' || s.status === 'late').length;
-	const header: string[] = [];
-	if (event.description) {
-		header.push(event.description, '');
-	}
-	if (event.cancelled) {
-		header.push('**Cancelled**', '');
-	} else if (event.closed) {
-		header.push('**Sign-ups closed**', '');
-	}
-	// The leader is in the footer, so the top is only what everyone checks
-	header.push(`<t:${start}:F> (<t:${start}:R>)`);
-	// An event's Attending list already gives the count
-	if (event.kind === 'raid') {
-		header.push(`${inRoster} signed up`);
-	}
-	const footer = `${gameName(event.game)} ${event.kind} led by ${event.leaderName}`;
-
-	// The member names go first if a full raid runs out of room, then lines from the end of each list
-	const { description, fields } = withSections(header.join('\n'), [sections(event, context, true), sections(event, context, false)], event.title.length + footer.length);
-
-	// Once Botty finds that night's log, the name links to it, like the Warcraft Logs post's title
-	return new EmbedBuilder()
-		.setColor(event.cancelled ? colors.red : event.closed ? colors.grey : colors[event.game])
-		.setTitle(event.title)
-		.setURL(event.logUrl ?? null)
-		.setDescription(description)
-		.addFields(fields)
-		.setFooter({ text: footer });
-}
-
 export function button(id: string, label: string, style = ButtonStyle.Secondary): ButtonBuilder {
 	return new ButtonBuilder().setCustomId(eventPrefix + id).setLabel(label).setStyle(style);
 }
 
 // A cancelled event keeps its post but loses its buttons. A closed one keeps only Manage. My sign-up
 // is a raid's private view for switching character, spec or role
-export function buildPostButtons(event: RaidEvent): ActionRowBuilder<ButtonBuilder>[] {
+export function buildPostButtons(event: RaidEvent): ActionRowBuilder<MessageActionRowComponentBuilder>[] {
 	if (event.cancelled) {
 		return [];
 	}
@@ -214,11 +184,41 @@ export function buildPostButtons(event: RaidEvent): ActionRowBuilder<ButtonBuild
 	}
 	second.push(button(`${event.id}:manage`, 'Manage').setEmoji('⚙️'));
 	return [
-		new ActionRowBuilder<ButtonBuilder>().addComponents(...answers),
-		new ActionRowBuilder<ButtonBuilder>().addComponents(...second),
+		row(...answers),
+		row(...second),
 	];
 }
 
-export function buildPost(event: RaidEvent, context: PostContext) {
-	return { embeds: [buildPostEmbed(event, context)], components: buildPostButtons(event), allowedMentions: { parse: [] as [] } };
+export function buildPost(event: RaidEvent, context: PostContext): FramedPost {
+	const start = Math.floor(event.start / 1000);
+	const inRoster = event.signups.filter(s => s.status === 'signed' || s.status === 'late').length;
+	// Once Botty finds that night's log, the name links to it, like the Warcraft Logs post's title
+	const header = [titleLine(event.title, event.logUrl)];
+	if (event.description) {
+		header.push(event.description, '');
+	}
+	if (event.cancelled) {
+		header.push('**Cancelled**', '');
+	} else if (event.closed) {
+		header.push('**Sign-ups closed**', '');
+	}
+	// The leader is in the footer, so the top is only what everyone checks
+	header.push(`<t:${start}:F> (<t:${start}:R>)`);
+	// An event's Attending list already gives the count
+	if (event.kind === 'raid') {
+		header.push(`${inRoster} signed up`);
+	}
+	const head = header.join('\n');
+	const footer = smallLine(`${gameName(event.game)} ${event.kind} led by ${event.leaderName}`);
+
+	// The member names go first if a full raid runs out of room, then lines from the end of each list
+	const lists = fitLists([sections(event, context, true), sections(event, context, false)], head.length + footer.length);
+	return framedPost(event.cancelled ? colors.red : event.closed ? colors.grey : colors[event.game], [
+		text(head),
+		divider(),
+		...lists.flatMap((list, i) => [...(i > 0 ? [gap()] : []), text(list.heading), ...(list.lines.length > 0 ? [text(listText(list))] : [])]),
+		divider(),
+		...buildPostButtons(event),
+		text(footer),
+	]);
 }

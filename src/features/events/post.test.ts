@@ -2,7 +2,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { addCharacter } from '../characters/characters.js';
 import type { CharacterStore } from '../characters/characters.js';
-import { buildPostButtons, buildPostEmbed } from './post.js';
+import { readPost } from '../../core/frame-reader.js';
+import { buildPost, buildPostButtons } from './post.js';
 import type { PostContext } from './post.js';
 import { markIcons } from '../../wow/emoji.js';
 import { createEvent, respond, signupChoices, withdraw } from './store.js';
@@ -36,23 +37,16 @@ function filledRaid(): RaidEvent {
 	return event;
 }
 
-// What stands above the lists
-function headOf(embed: { description?: string }) {
-	return embed.description!.split(/\n\n(?=\*\*.+\*\* \(\d+\))/)[0];
-}
+const read = (event: RaidEvent, ctx = context) => readPost(buildPost(event, ctx));
+// Each heading, then the list under it
+const fieldsOf = (event: RaidEvent, ctx = context) => read(event, ctx).lists;
 
-function fieldsOf(event: RaidEvent, ctx = context) {
-	// Each heading, then the list under it
-	return buildPostEmbed(event, ctx).toJSON().description!.split('\n\n').filter(part => /^\*\*.+\*\* \(\d+\)/.test(part))
-		.map(part => [part.split('\n')[0], part.split('\n').slice(1).join('\n')]);
-}
-
-describe('buildPostEmbed', () => {
+describe('buildPost', () => {
 	it('should give the details on top, then a section per role with its count, then the rest', () => {
-		const embed = buildPostEmbed(filledRaid(), context).toJSON();
-		assert.equal(embed.title, 'Mythic night');
-		assert.equal(embed.footer!.text, 'Retail raid led by Leesha');
-		assert.equal(headOf(embed), `Bring flasks.\n\n<t:${stamp}:F> (<t:${stamp}:R>)\n4 signed up`);
+		const post = read(filledRaid());
+		assert.equal(post.title, '## Mythic night');
+		assert.equal(post.footer, '-# Retail raid led by Leesha');
+		assert.equal(post.head, `Bring flasks.\n\n<t:${stamp}:F> (<t:${stamp}:R>)\n4 signed up`);
 		// No realm (Seru is on Twisting Nether) and no spec
 		assert.deepEqual(fieldsOf(filledRaid()), [
 			['**🛡️ Tanks** (1)', ':blood: `1` **Thorvik** DiscordThorvik'],
@@ -65,38 +59,36 @@ describe('buildPostEmbed', () => {
 
 	it('should link the name to the log once there is one, with no line of its own', () => {
 		const event = filledRaid();
-		assert.equal(buildPostEmbed(event, context).toJSON().url, undefined);
+		event.title = 'Mythic [alts]';
 		event.logUrl = 'https://www.warcraftlogs.com/reports/abc/';
-		const embed = buildPostEmbed(event, context).toJSON();
-		assert.equal(embed.title, 'Mythic night');
-		assert.equal(embed.url, 'https://www.warcraftlogs.com/reports/abc/');
-		assert.equal(headOf(embed), `Bring flasks.\n\n<t:${stamp}:F> (<t:${stamp}:R>)\n4 signed up`);
+		assert.equal(read(event).title, '## [Mythic \\[alts\\]](https://www.warcraftlogs.com/reports/abc/)');
+		assert.equal(read(event).head, `Bring flasks.\n\n<t:${stamp}:F> (<t:${stamp}:R>)\n4 signed up`);
 	});
 
 	it('should mark closed and cancelled events', () => {
 		const event = raid();
 		event.closed = true;
-		assert.match(buildPostEmbed(event, context).toJSON().description!, /^Bring flasks\.\n\n\*\*Sign-ups closed\*\*\n/);
+		assert.match(read(event).head, /^Bring flasks\.\n\n\*\*Sign-ups closed\*\*\n/);
 		event.cancelled = true;
-		assert.match(buildPostEmbed(event, context).toJSON().description!, /^Bring flasks\.\n\n\*\*Cancelled\*\*\n/);
+		assert.match(read(event).head, /^Bring flasks\.\n\n\*\*Cancelled\*\*\n/);
 	});
 
 	it('should show an event as one attending list, without a second count on top', () => {
 		const event = createEvent({ game: 'forever', kind: 'event', title: 'Guild meeting', description: '', start, leaderId: 'lead', leaderName: 'Leesha', channelId: 'c' }, 0, 'e2');
 		respond(event, 'u1', 'Seru', 'signed');
 		respond(event, 'u2', 'Kapi', 'tentative');
-		assert.equal(headOf(buildPostEmbed(event, context).toJSON()), `<t:${stamp}:F> (<t:${stamp}:R>)`);
-		assert.equal(buildPostEmbed(event, context).toJSON().footer!.text, 'Forever event led by Leesha');
+		assert.equal(read(event).head, `<t:${stamp}:F> (<t:${stamp}:R>)`);
+		assert.equal(read(event).footer, '-# Forever event led by Leesha');
 		assert.deepEqual(fieldsOf(event), [['**✅ Attending** (1)', '`1` Seru'], ['**❔ Tentative** (1)', '`2` Kapi']]);
 	});
 
-	// 40 in the roster plus 15 more answers, long names, real-length icons and the longest description
-	function fullForeverRaid(description: string) {
+	// The longest names and real-length icons: a roster, and 15 more answers on a full 40-player Forever raid
+	function longRaid(description: string, roster = 40, answers = 55) {
 		const event = raid('forever', description);
 		const classes = [['WARRIOR', 'fury'], ['MAGE', 'frost'], ['PRIEST', 'holy'], ['WARLOCK', 'affliction'], ['ROGUE', 'combat']];
-		for (let i = 0; i < 55; i++) {
+		for (let i = 0; i < answers; i++) {
 			const [classId, specId] = classes[i % classes.length];
-			const status = i < 40 ? 'signed' : 'tentative';
+			const status = i < roster ? 'signed' : 'tentative';
 			const name = `Abcdefghijkl Abcdefghij${String.fromCharCode(97 + Math.floor(i / 26))}${String.fromCharCode(97 + (i % 26))}`;
 			if (i >= 48) {
 				respond(event, `1234567890123456${String(i).padStart(3, '0')}`, 'Discordname1234', 'absence');
@@ -108,25 +100,25 @@ describe('buildPostEmbed', () => {
 	}
 	const realIcons: PostContext = { specEmoji: () => '<:pri_hol:1439123456789012345>', markIcon: icon => `<:${markIcons[icon].name}:1439123456789012345>` };
 
-	it('should fit a full 40-player Forever raid with every name, member and answer', () => {
-		const embed = buildPostEmbed(fullForeverRaid('Bring consumables.'), realIcons).toJSON();
-		const text = JSON.stringify(embed);
-		const lines = embed.fields!.flatMap(f => f.value.split('\n'));
-		assert.equal(lines.filter(line => line.includes('Abcdefghij') && line.includes('Discord')).length, 40);
-		assert.ok(text.includes('Discordname1234'));
-		assert.ok(embed.fields!.every(f => f.value.length <= 1024));
-		assert.ok(!text.includes('more'));
+	it('should fit 30 signed up with every member name', () => {
+		const post = read(longRaid('Bring consumables.', 30, 30), realIcons);
+		assert.equal(post.lists.flatMap(list => list[1].split('\n')).filter(line => line.includes('Abcdefghij') && line.includes('Discord')).length, 30);
+	});
+
+	it('should leave out the member names before anyone on a full 40-player raid', () => {
+		const text = JSON.stringify(read(longRaid(''), realIcons).lists);
+		assert.equal(text.match(/Abcdefghijkl Abcdefghij/g)!.length, 48);
+		assert.ok(!text.includes('Discordname1234`') && !text.includes('more'));
 	});
 
 	it('should stay within Discord limits with the longest description, cutting at whole lines', () => {
-		const embed = buildPostEmbed(fullForeverRaid('x'.repeat(1000)), realIcons).toJSON();
-		const total = embed.title!.length + embed.description!.length + embed.footer!.text.length
-			+ embed.fields!.reduce((sum, f) => sum + f.name.length + f.value.length, 0);
-		assert.ok(total <= 6000, `${total}`);
-		assert.ok(embed.fields!.length <= 25);
-		for (const line of embed.fields!.flatMap(f => f.value.split(/\n|, /))) {
+		const post = read(longRaid('x'.repeat(1000)), realIcons);
+		assert.ok(post.characters <= 4000, `${post.characters}`);
+		assert.ok(post.blocks <= 40, `${post.blocks}`);
+		assert.match(JSON.stringify(post.lists), /\+\d+ more/);
+		for (const line of post.lists.flatMap(list => list[1].split(/\n|, /)).filter(Boolean)) {
 			// A character's line starts with its spec icon; only members who answered without one start with the number
-			assert.match(line, /^<:\w+:\d+> `[ \d]+` |^`[ \d]+` Discordname1234$|^\+\d+ more$|^\*\*.+\*\* \(\d+\)$/, line);
+			assert.match(line, /^<:\w+:\d+> `[\s\d]+` |^`[\s\d]+` Discordname1234$|^\+\d+ more$/, line);
 		}
 	});
 });

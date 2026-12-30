@@ -1,3 +1,4 @@
+import type { FramedPost } from './frame.js';
 import log from './log.js';
 import type { SendableChannels, EmbedBuilder, ActionRowBuilder, Message as DiscordMessage, MessageMentionOptions } from 'discord.js';
 
@@ -24,6 +25,8 @@ export default class Message {
 	onSend: ((sentMessage: DiscordMessage, message: Message) => Promise<void>) | null = null;
 	// Who may be pinged. Left out, Discord's default: everyone mentioned
 	allowedMentions?: MessageMentionOptions;
+	// A post in the newer layout (frame.ts), sent as it is instead of the text and embeds
+	post?: FramedPost;
 	channel: SendableChannels | null = null;
 	success: boolean = true;
 
@@ -50,17 +53,18 @@ export default class Message {
 		return this;
 	}
 
+	setPost(post: FramedPost): this {
+		this.post = post;
+		return this;
+	}
+
 	addComponents(components: ActionRowBuilder[]): this {
 		this.components = components;
 		return this;
 	}
 
-	// Returns every message sent, since long text is split over several
-	async send(channel?: SendableChannels): Promise<DiscordMessage[]> {
-		if (channel) {
-			this.channel = channel;
-		}
-
+	// The text split over as many messages as it needs, the last with the files, embeds and components
+	private chunks(): MessageChunk[] {
 		let chunks: MessageChunk[] = splitResponse(this.text).map(chunk => ({
 			content: chunk,
 			allowedMentions: this.allowedMentions,
@@ -85,6 +89,16 @@ export default class Message {
 		lastChunk.files = this.files;
 		lastChunk.embeds = this.embeds;
 		lastChunk.components = this.components;
+		return chunks;
+	}
+
+	// Returns every message sent, since long text is split over several
+	async send(channel?: SendableChannels): Promise<DiscordMessage[]> {
+		if (channel) {
+			this.channel = channel;
+		}
+
+		const chunks: (MessageChunk | FramedPost)[] = this.post ? [this.post] : this.chunks();
 
 		const sent: DiscordMessage[] = [];
 		for (const chunk of chunks) {

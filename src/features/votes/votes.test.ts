@@ -4,7 +4,8 @@ import { yourPicks } from './actions.js';
 import { voteFromChat } from './chat-tool.js';
 import { buildVoteForm, editForm, emojiToNames, namesToEmoji } from './form.js';
 import { canManage, keepVotesQuestion, managePanel } from './manage.js';
-import { buildVoteButtons, buildVoteEmbed } from './post.js';
+import { readPost } from '../../core/frame-reader.js';
+import { buildVotePost } from './post.js';
 import { countOf, createVote, fromOldVote, maybeRenamed, parseOptions, pick, setOptions, voterCount } from './store.js';
 import type { Vote } from './store.js';
 
@@ -14,7 +15,7 @@ function vote(fields: Partial<Vote> = {}, labels = ['Friday', 'Saturday', 'Sunda
 
 const choose = (v: Vote, label: string, user: string) => pick(v, v.options.find(o => o.label === label)!, user, `Member ${user}`);
 const counts = (v: Vote) => Object.fromEntries(v.options.map(o => [o.label, countOf(o)]));
-const labelsOf = (v: Vote) => buildVoteButtons(v).map(r => r.toJSON().components.map((c: any) => c.label ?? c.emoji?.name));
+const read = (v: Vote) => readPost(buildVotePost(v));
 
 describe('picking', () => {
 	it('adds a pick per option, and takes it back on a second click', () => {
@@ -47,14 +48,17 @@ describe('picking', () => {
 });
 
 describe('the post', () => {
-	it('shows counts, names and who started it', () => {
+	it('shows counts, names and who started it, with a button for each option', () => {
 		const v = vote();
 		choose(v, 'Friday', '1');
 		choose(v, 'Friday', '2');
-		const embed = buildVoteEmbed(v).toJSON();
-		assert.equal(embed.description, 'Pick as many as you like\n2 voted\n\n**Friday** (2)\nMember 1, Member 2\n\n**Saturday** (0)\n\n**Sunday** (0)');
-		assert.equal(embed.footer!.text, 'Vote by Tovi');
-		assert.equal(embed.color, 0x0099FF);
+		const post = read(v);
+		assert.equal(post.title, '## Which day?');
+		assert.equal(post.head, 'Pick as many as you like\n2 voted');
+		assert.deepEqual(post.lists, [['**Friday** (2)', 'Member 1, Member 2'], ['**Saturday** (0)', ''], ['**Sunday** (0)', '']]);
+		assert.equal(post.footer, '-# Vote by Tovi');
+		assert.equal(post.color, 0x0099FF);
+		assert.deepEqual(post.buttons.map(b => [b.label, b.custom_id]), [['Vote', 'vote:post:pick:1'], ['Vote', 'vote:post:pick:2'], ['Vote', 'vote:post:pick:3'], ['Manage', 'vote:post:manage']]);
 	});
 
 	it('shows no names when they are hidden, and the right count from 10 up', () => {
@@ -62,48 +66,34 @@ describe('the post', () => {
 		for (let i = 0; i < 12; i++) {
 			choose(v, 'Friday', String(i));
 		}
-		const embed = buildVoteEmbed(v).toJSON();
-		assert.equal(embed.description, 'Pick one\nNames are hidden\n12 voted\n\n**Friday** (12)\n**Saturday** (0)\n**Sunday** (0)');
-		assert.ok(!JSON.stringify(embed).includes('Member'));
+		const post = read(v);
+		assert.equal(post.head, 'Pick one\nNames are hidden\n12 voted');
+		assert.deepEqual(post.lists[0], ['**Friday** (12)', '']);
+		assert.ok(!JSON.stringify(post).includes('Member'));
 	});
 
 	it('turns grey with its options off once closed, but keeps Manage', () => {
-		const v = vote({ closed: true });
-		const embed = buildVoteEmbed(v).toJSON();
-		assert.equal(embed.description, '**Voting closed**\n\n0 voted\n\n**Friday** (0)\n\n**Saturday** (0)\n\n**Sunday** (0)');
-		assert.equal(embed.color, 0x95A5A6);
-		const buttons = buildVoteButtons(v).flatMap(r => r.toJSON().components as any[]);
-		assert.deepEqual(buttons.map(b => !!b.disabled), [true, true, true, false]);
+		const post = read(vote({ closed: true }));
+		assert.equal(post.head, '**Voting closed**\n\n0 voted');
+		assert.equal(post.color, 0x95A5A6);
+		assert.deepEqual(post.buttons.map(b => !!b.disabled), [true, true, true, false]);
 	});
 
-	it('stays within what Discord allows with long names and many votes', () => {
-		const labels = Array.from({ length: 24 }, (_, i) => `${i} ${'x'.repeat(76)}`);
-		const v = vote({ title: 't'.repeat(256) }, labels);
+	it('stays within what Discord allows with the most options, long names and many votes', () => {
+		const v = vote({ title: 't'.repeat(256) }, Array.from({ length: 11 }, (_, i) => `${i} ${'x'.repeat(76)}`));
+		assert.equal(read(v).blocks, 40);
 		for (const option of v.options) {
 			for (let i = 0; i < 80; i++) {
 				pick(v, option, String(i), 'n'.repeat(32));
 			}
 		}
-		const embed = buildVoteEmbed(v).toJSON();
-		const size = embed.title!.length + embed.description!.length + embed.footer!.text.length + embed.fields!.reduce((sum, f) => sum + f.name.length + f.value.length, 0);
-		assert.ok(size <= 6000, `${size}`);
-		assert.ok(embed.fields!.length <= 25);
-		assert.match(embed.fields![0].value, /\+\d+ more$/);
+		assert.ok(read(v).characters <= 4000, `${read(v).characters}`);
+		assert.match(read(v).lists[0][1], /, \+\d+ more$/);
 	});
 
-	it('fits Manage after 24 options, five to a row', () => {
-		const rows = labelsOf(vote({}, Array.from({ length: 24 }, (_, i) => `Option ${i + 1}`)));
-		assert.deepEqual(rows.map(r => r.length), [5, 5, 5, 5, 5]);
-		assert.equal(rows[4][4], 'Manage');
-		assert.deepEqual(labelsOf(vote()), [['Friday', 'Saturday', 'Sunday'], ['Manage']]);
-	});
-
-	it('puts a custom emoji on the button instead of its text', () => {
-		const buttons = buildVoteButtons(vote({}, ['<:pog:123456789012345678> Raid', '<a:dance:223456789012345678>']))[0].toJSON().components as any[];
-		assert.equal(buttons[0].label, 'Raid');
-		assert.equal(buttons[0].emoji.id, '123456789012345678');
-		assert.equal(buttons[1].label, undefined);
-		assert.equal(buttons[1].emoji.id, '223456789012345678');
+	it('keeps Manage on a vote saved without who started it', () => {
+		const buttons = read(vote({ creatorName: undefined })).buttons;
+		assert.equal(buttons.at(-1)!.custom_id, 'vote:post:manage');
 	});
 });
 
@@ -114,7 +104,7 @@ describe('typed options', () => {
 
 	it('says what is wrong instead of cutting', () => {
 		assert.deepEqual(parseOptions([' ', '']), { error: 'A vote needs at least one option.' });
-		assert.deepEqual(parseOptions(Array.from({ length: 26 }, (_, i) => `${i}`)), { error: "A vote can have 24 options. That's 26." });
+		assert.deepEqual(parseOptions(Array.from({ length: 26 }, (_, i) => `${i}`)), { error: "A vote can have 11 options. That's 26." });
 		assert.match((parseOptions(['x'.repeat(81)]) as { error: string }).error, /^An option can have 80 characters\./);
 	});
 
@@ -197,13 +187,13 @@ describe('a vote from chat', () => {
 
 	it('belongs to whoever asked, not to whoever wrote last', () => {
 		const message = voteFromChat({ asker: 'Brakka', title: 'Which day?', options: ['Friday, late', 'Sunday'] }, [asker('1', 'Tovi'), asker('2', 'Brakka')]);
-		const embed = message.embeds[0].toJSON();
-		assert.equal(embed.footer!.text, 'Vote by Brakka');
-		assert.match(embed.description!, /\*\*Friday, late\*\* \(0\)\n\n\*\*Sunday\*\* \(0\)$/);
+		const post = readPost(message.post!);
+		assert.equal(post.footer, '-# Vote by Brakka');
+		assert.deepEqual(post.lists.map(l => l[0]), ['**Friday, late** (0)', '**Sunday** (0)']);
 	});
 
 	it('is nobody\'s when the name matches none of several', () => {
-		assert.equal(voteFromChat({ asker: 'Kelda', title: 'Which?', options: ['A'] }, [asker('1', 'Tovi'), asker('2', 'Brakka')]).embeds[0].toJSON().footer, undefined);
+		assert.equal(voteFromChat({ asker: 'Kelda', title: 'Which?', options: ['A'] }, [asker('1', 'Tovi'), asker('2', 'Brakka')]).post!.components[0].toJSON().components.some(c => JSON.stringify(c).includes('Vote by')), false);
 	});
 
 	it('answers with what is wrong', () => {

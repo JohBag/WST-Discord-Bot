@@ -10,6 +10,8 @@ The oldest features now work and look like the raid sign-ups. Details in `docs/v
 
 - **Votes** start from a form and are edited and closed with Manage on the post, by whoever started them
   or an officer. The post shows counts, how many voted and who started it. `/vote-edit` is gone.
+- **Sign-ups and votes are drawn in Discord's newer layout** instead of an embed: buttons beside each
+  option, and inside the frame. Log posts stay embeds, for their columns.
 - **Log posts** use the sign-ups' role names, icons, colours and dates, and mark which bosses died.
   `/log` takes a link, and updates a raid's post instead of adding a second one.
 - **The code they share** moved out of the events feature: `src/core` for posts, forms and embeds, `src/wow`

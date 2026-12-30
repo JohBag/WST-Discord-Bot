@@ -46,6 +46,17 @@ export function findImages(parts: MessageParts): string[] {
 	];
 }
 
+// Botty's sign-ups and votes are frames of texts instead of embeds (core/frame.ts). Read as an embed:
+// the large title, then the rest. components is a message's components as Discord sends them
+export function readFrame(components: unknown[]): MessageParts['embeds'] {
+	const texts = (list: any[]): string[] => list.flatMap(part => typeof part.content === 'string' ? [part.content] : texts(part.components ?? []));
+	const [title, ...rest] = texts(components as any[]).join('\n').split('\n');
+	if (!title) {
+		return [];
+	}
+	return [{ title: title.replace(/^## /, '').replace(/^\[(.*)\]\(\S+\)$/, '$1'), description: rest.join('\n').replace(/^-# /gm, '') }];
+}
+
 // A quoted message, short enough to show what a reply refers to
 export function quote(text: string, length = 100): string {
 	const line = text.replace(/\s+/g, ' ').trim();

@@ -10,7 +10,7 @@ import { config, secrets } from '../core/config.js';
 import { filterHistory, markPauses } from '../features/chat/conversation.js';
 import getChannelSettings from '../features/chat/channel-settings.js';
 import { isMentionedByName } from '../features/chat/should-respond.js';
-import { describeMessage, quote } from '../features/chat/describe.js';
+import { describeMessage, quote, readFrame } from '../features/chat/describe.js';
 import type { ChatMessage } from '../ai/conversation.js';
 import { conversationsDir } from './eval.js';
 import type { EvalConversation } from './eval.js';
@@ -82,7 +82,7 @@ async function readMessage(message: APIMessage): Promise<string> {
 		text: await readableContent(message),
 		stickers: message.sticker_items?.length,
 		attachments: message.attachments.map(attachment => ({ contentType: attachment.content_type, url: attachment.url, size: attachment.size })),
-		embeds: message.embeds.map(embed => ({ type: embed.type, title: embed.title, description: embed.description })),
+		embeds: [...message.embeds.map(embed => ({ type: embed.type, title: embed.title, description: embed.description })), ...readFrame(message.components ?? [])],
 	});
 }
 

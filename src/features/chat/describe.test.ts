@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { describeMessage, findImages, quote } from './describe.js';
+import { describeMessage, findImages, quote, readFrame } from './describe.js';
 import type { MessageParts } from './describe.js';
 
 const parts = (overrides: Partial<MessageParts>): MessageParts => ({ text: '', attachments: [], embeds: [], ...overrides });
@@ -50,5 +50,17 @@ describe('quote', () => {
 	it('should keep a quote on one short line', () => {
 		assert.equal(quote('one\ntwo   three'), 'one two three');
 		assert.equal(quote('abcdefghij', 8), 'abcde...');
+	});
+});
+
+describe('readFrame', () => {
+	it('should read a framed post as its title and text, without buttons', () => {
+		const button = { type: 2, label: 'Vote', custom_id: 'x', style: 1 };
+		const frame = { type: 17, components: [{ type: 10, content: '## [Which day?](https://x.y/)\nPick one' }, { type: 14 }, { type: 9, components: [{ type: 10, content: '**Friday** (1)\nTovi' }], accessory: button }, { type: 10, content: '-# Vote by Tovi' }] };
+		assert.deepEqual(readFrame([frame]), [{ title: 'Which day?', description: 'Pick one\n**Friday** (1)\nTovi\nVote by Tovi' }]);
+	});
+
+	it('should find nothing in plain buttons', () => {
+		assert.deepEqual(readFrame([{ type: 1, components: [{ type: 2, label: 'Pause', custom_id: 'x', style: 1 }] }]), []);
 	});
 });

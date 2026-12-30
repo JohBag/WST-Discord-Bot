@@ -1,4 +1,5 @@
-import type { BaseMessageOptions, ButtonInteraction, Client } from 'discord.js';
+import type { ButtonInteraction, Client } from 'discord.js';
+import type { FramedPost } from './frame.js';
 import log from './log.js';
 import { answerClickWithin, queueClick, queueEdit } from './post-queue.js';
 
@@ -7,7 +8,7 @@ export interface LivePost {
 	// Tells posts apart in the queue and the log, such as "event 1a2b"
 	key: string;
 	// Where the post is and what it should show now, read from what's saved. Undefined once it's gone
-	latest: () => { channelId?: string; messageId?: string; content: BaseMessageOptions } | undefined;
+	latest: () => { channelId?: string; messageId?: string; content: FramedPost } | undefined;
 }
 
 // Edits the post as a message, in turn with every other redraw (post-queue.ts)

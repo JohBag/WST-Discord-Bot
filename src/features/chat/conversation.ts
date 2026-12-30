@@ -2,7 +2,7 @@ import getUsername from '../../core/get-username.js';
 import { config } from '../../core/config.js';
 import log from '../../core/log.js';
 import type { Message } from 'discord.js';
-import { describeMessage, findImages, quote } from './describe.js';
+import { describeMessage, findImages, quote, readFrame } from './describe.js';
 import type { MessageParts } from './describe.js';
 import { downloadImage } from './images.js';
 import getChannelSettings from './channel-settings.js';
@@ -79,12 +79,12 @@ function readMessage(message: Message): ReadMessage {
 		text: message.cleanContent,
 		stickers: message.stickers.size,
 		attachments: message.attachments.map(attachment => ({ contentType: attachment.contentType, url: attachment.url, size: attachment.size })),
-		embeds: message.embeds.map(embed => ({
+		embeds: [...message.embeds.map(embed => ({
 			type: embed.data.type,
 			title: embed.title,
 			description: embed.description,
 			imageUrl: embed.image?.proxyURL ?? embed.thumbnail?.proxyURL ?? embed.image?.url ?? embed.thumbnail?.url,
-		})),
+		})), ...readFrame(message.components.map(component => component.toJSON()))],
 	};
 	return {
 		message,

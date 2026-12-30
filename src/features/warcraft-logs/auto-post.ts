@@ -202,7 +202,7 @@ export function postLog(client: Client<true>, code: string, here: string): Promi
 			throw new UserError("There are no boss pulls in that log yet.");
 		}
 		const logChannel = config.warcraftLogs.channelId;
-		const channel = await channelToPostIn(client, logChannel || here, logChannel ? `<#${logChannel}>` : undefined);
+		const channel = await channelToPostIn(client, logChannel || here, { embeds: true, ...(logChannel && { where: `<#${logChannel}>` }) });
 		// Without a log channel and earlier polls there's nothing to keep up to date
 		if (!isRaid(given) || !logChannel || !exists(stateFile)) {
 			const sent = await channel.send({ embeds: [await embedReport(given)] });
