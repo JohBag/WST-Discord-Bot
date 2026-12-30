@@ -32,6 +32,7 @@ voted and whether they may pick more than one.
   its votes, and one that was removed loses them, as the form says. When one with votes is gone and there
   are new ones, Botty asks whether to move its votes to the one written most like it: it can be a typo
   fixed or a different option. Dismissing the question saves nothing.
+  One answer goes for every option changed in that edit, so two different cases take two edits.
 - **Pick one and hidden names are fixed when the vote starts,** so nobody's hidden vote is shown later.
 - **Hidden names can be changed like any other vote.** Botty therefore stores who picked what. Whoever
   runs the bot could look it up, members can't.

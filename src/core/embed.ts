@@ -6,5 +6,5 @@ export const blank = '​';
 // The heading of a list with its count, only the label in bold: "**Tanks** (2)". In an embed it's the
 // first line of the field's text, since Discord shows a field's own name all in bold
 export function countHeading(label: string, count: number): string {
-	return `**${label.replace(/\*/g, '\\*')}** (${count})`;
+	return `**${label.replace(/[*\\]/g, '\\$&')}** (${count})`;
 }

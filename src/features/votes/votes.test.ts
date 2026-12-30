@@ -115,6 +115,23 @@ describe('typed options', () => {
 	});
 });
 
+describe('long options', () => {
+	const emoji = '<:averylongemojiname:123456789012345678>';
+
+	it('keeps a vote full of them within a post, and the question about them within a message', () => {
+		assert.deepEqual(parseOptions([emoji.repeat(12)]), { error: 'An option can have about five custom emoji. One has more.' });
+		const labels = Array.from({ length: 11 }, (_, i) => `${i} ${emoji.repeat(4)} ${'x'.repeat(30)}`);
+		assert.deepEqual(parseOptions(labels), labels);
+		const v = vote({ title: 't'.repeat(256) }, labels);
+		v.options.forEach(o => pick(v, o, '1', 'Tovi'));
+		assert.ok(read(v).characters <= 4000, `${read(v).characters}`);
+		const long = vote({}, Array.from({ length: 11 }, (_, i) => `${i} ${'x'.repeat(76)}`));
+		long.options.forEach(o => pick(long, o, '1', 'Tovi'));
+		assert.ok(keepVotesQuestion('9', maybeRenamed(long, long.options.map(o => `${o.label}y`))).content.length <= 2000);
+		editForm('9', v).toJSON();
+	});
+});
+
 describe('editing', () => {
 	it('keeps the votes of options still there, in the new order', () => {
 		const v = vote();

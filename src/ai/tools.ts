@@ -1,6 +1,8 @@
 // What the model can ask the bot to do, as JSON Schema that both Gemini and Claude accept. Raid logs
 // are not here: they are posted automatically
 
+import { maxOptionLength, maxOptions } from '../features/votes/store.js';
+
 export interface ToolDefinition {
 	name: string;
 	description: string;
@@ -70,7 +72,7 @@ export const tools: ToolDefinition[] = [
 				options: {
 					type: 'array',
 					items: { type: 'string' },
-					description: 'The options, at most 24 of at most 80 characters each.',
+					description: `The options, at most ${maxOptions} of at most ${maxOptionLength} characters each.`,
 				},
 				one_pick: {
 					type: 'boolean',

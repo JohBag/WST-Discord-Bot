@@ -36,11 +36,17 @@ export function managePanel(voteId: string, vote: Vote, notice?: string) {
 const waiting = new Map<string, { title: string; labels: string[] }>();
 const waitingKey = (interaction: AnyInteraction, voteId: string) => `${interaction.user.id}:${voteId}`;
 
+// Eleven pairs of long options have to fit in a message
+function short(label: string): string {
+	const name = emojiToNames(label);
+	return name.length > 60 ? `${name.slice(0, 59)}…` : label;
+}
+
 export function keepVotesQuestion(voteId: string, changed: ReturnType<typeof maybeRenamed>) {
 	const votes = changed.reduce((sum, c) => sum + countOf(c.option), 0);
 	return {
 		content: [
-			...changed.map(c => `**${c.option.label}** is gone and **${c.label}** is new.`),
+			...changed.map(c => `**${short(c.option.label)}** is gone and **${short(c.label)}** is new.`),
 			`Move the ${votes === 1 ? 'vote' : `${votes} votes`} over?`,
 		].join('\n'),
 		components: [row(
@@ -87,15 +93,17 @@ export async function saveFromForm(interaction: ModalSubmitInteraction, voteId: 
 		await show(interaction, read);
 		return;
 	}
-	// An option whose emoji has since left the server comes back from the form as :name:. It's the same one
-	const labels = read.map(label => vote.options.find(o => emojiToNames(o.label) === label)?.label ?? label);
+	// The form shows emoji as :name:. What reads the same there is unchanged, even when the emoji has since
+	// left the server or was added again
+	const labels = read.map(label => vote.options.find(o => emojiToNames(o.label) === emojiToNames(label))?.label ?? label);
+	const title = emojiToNames(values.title) === emojiToNames(vote.title) ? vote.title : values.title;
 	const changed = maybeRenamed(vote, labels);
 	if (changed.length > 0) {
-		waiting.set(waitingKey(interaction, voteId), { title: values.title, labels });
+		waiting.set(waitingKey(interaction, voteId), { title, labels });
 		await show(interaction, keepVotesQuestion(voteId, changed));
 		return;
 	}
-	await saveEdit(interaction, store, voteId, { title: values.title, labels }, false);
+	await saveEdit(interaction, store, voteId, { title, labels }, false);
 }
 
 export async function handleManage(interaction: ComponentInteraction, store: VoteStore, voteId: string, action: string): Promise<void> {

@@ -40,6 +40,8 @@ export type VoteStore = Record<string, Vote>;
 // Discord allows 40 blocks in a post: three per option, and seven for the rest
 export const maxOptions = 11;
 export const maxOptionLength = 80;
+// With the codes of its custom emoji, about 30 characters each
+const maxLabelLength = 200;
 export const maxTitleLength = 256;
 
 const storeFile = 'votes';
@@ -128,8 +130,11 @@ export function parseOptions(lines: string[]): string[] | { error: string } {
 	if (labels.length > maxOptions) {
 		return { error: `A vote can have ${maxOptions} options. That's ${labels.length}.` };
 	}
-	const long = labels.find(label => readLength(label) > maxOptionLength);
+	const long = labels.find(label => readLength(label) > maxOptionLength || label.length > maxLabelLength);
 	if (long) {
+		if (readLength(long) <= maxOptionLength) {
+			return { error: 'An option can have about five custom emoji. One has more.' };
+		}
 		return { error: `An option can have ${maxOptionLength} characters. This one is longer: ${long.slice(0, 60)}...` };
 	}
 	return labels;

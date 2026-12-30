@@ -116,8 +116,7 @@ without fixing a single name.
      Attending its tick. A Forever feral druid signed up as tank shows the bear. When an upload failed, a spec falls back
      to the class icon from before (production only: a new test application has none), and the
      role icons, and Tentative and Absent, fall back to the standard emoji as a set, so neither
-     mixes the two. Unverified: that Discord shows custom emoji in embed field names on every
-     client.
+     mixes the two.
    - **Our own role icons** (2026-11-18, replacing the group finder's role icons the same day). The
      role headings and the off-spec mark use a blue shield, a green cross and a steel sword with a
      red hilt, drawn by `scripts/role-icons.py` into `assets/role-icons/`. WoW's ringed icons were

@@ -7,7 +7,7 @@ import log from '../../core/log.js';
 import { channelToPostIn } from '../../core/posting.js';
 import UserError from '../../core/user-error.js';
 import { voteButton, voteMessage, votePrefix } from './post.js';
-import { createVote, loadVotes, maxOptionLength, maxOptions, maxTitleLength, parseOptions } from './store.js';
+import { createVote, loadVotes, maxOptions, maxTitleLength, parseOptions } from './store.js';
 import type { Vote } from './store.js';
 
 // The form for starting and editing a vote, and starting one. Saving an edit is in manage.ts
@@ -38,7 +38,7 @@ export function namesToEmoji(text: string, guild: Pick<Guild, 'emojis'> | null):
 export function buildVoteForm(voteId: string = newVote, filled?: VoteFormValues): ModalBuilder {
 	const editing = voteId !== newVote;
 	const title = new TextInputBuilder().setCustomId('title').setStyle(TextInputStyle.Short).setMaxLength(maxTitleLength).setRequired(true);
-	const options = new TextInputBuilder().setCustomId('options').setStyle(TextInputStyle.Paragraph).setMaxLength(maxOptions * (maxOptionLength + 40)).setRequired(true);
+	const options = new TextInputBuilder().setCustomId('options').setStyle(TextInputStyle.Paragraph).setMaxLength(4000).setRequired(true);
 	if (filled?.title) {
 		title.setValue(emojiToNames(filled.title));
 	}
