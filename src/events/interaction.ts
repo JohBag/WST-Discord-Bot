@@ -29,6 +29,8 @@ interface Route {
 	prefix: string;
 	name: string;
 	handle: (interaction: any) => Promise<void>;
+	// Takes menus only, so a vote option that happens to start with the prefix still counts as a vote
+	menusOnly?: boolean;
 	// What the member is told when it fails. Left out for a feature that tells them itself
 	failed?: string;
 }
@@ -37,14 +39,14 @@ const routes: Route[] = [
 	{ prefix: panelPrefix, name: 'music panel', handle: handlePanelInteraction },
 	{ prefix: charactersPrefix, name: 'character panel', handle: handleCharacterInteraction, failed: 'Something went wrong with your characters.' },
 	{ prefix: eventPrefix, name: 'event sign-ups', handle: handleEventInteraction, failed: 'Something went wrong with that event.' },
-	{ prefix: remindersPrefix, name: 'reminders', handle: handleReminderInteraction, failed: 'Something went wrong with that reminder.' },
+	{ prefix: remindersPrefix, name: 'reminders', handle: handleReminderInteraction, menusOnly: true, failed: 'Something went wrong with that reminder.' },
 ];
 
 export default {
 	name: 'interactionCreate',
 	async execute(interaction: Interaction) {
 		if (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isModalSubmit()) {
-			const route = routes.find(r => interaction.customId.startsWith(r.prefix));
+			const route = routes.find(r => interaction.customId.startsWith(r.prefix) && (!r.menusOnly || interaction.isStringSelectMenu()));
 			if (route) {
 				try {
 					await route.handle(interaction);

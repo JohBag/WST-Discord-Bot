@@ -15,7 +15,7 @@ import { createSeries, isRepeating, loadSeries, saveSeries } from './series.js';
 import { createEvent, loadEvents } from './store.js';
 import type { EventKind, RaidEvent } from './store.js';
 
-// The form that creates and edits an event, and posting a new one
+// The form for creating and editing, and posting a new event. Saving an edit is in manage.ts
 
 export interface EventFormValues {
 	title: string;

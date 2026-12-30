@@ -9,6 +9,7 @@ import { loadEvents, saveEvents } from './store.js';
 import type { EventStore, RaidEvent } from './store.js';
 
 // What happens by the clock: closing at the start, reminders and weekly posts
+
 export function closeStarted(store: EventStore, now = Date.now()): RaidEvent[] {
 	const closed: RaidEvent[] = [];
 	for (const event of Object.values(store)) {
