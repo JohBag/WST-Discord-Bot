@@ -97,12 +97,12 @@ without fixing a single name.
    - **Calmer post** (2026-11-18). No realm and no spec name on the post: the spec icon and the role
      heading say enough, and the addon export still carries both. The member's server name is left
      out when its first word is the character's name, or one is short for the other at 4 letters
-     or more (Lath for Laththuzad, but Art still shows on Arthas), or when some run of its words,
-     joined, is exactly the character, whatever separates them ("Jay | BlueJay", "Jay • Blue Jay"
-     on Bluejay, 2026-11-24). After the first word only an exact match hides it, so a class word
-     there ("Ana | Shadow priest" on Shadowstep) and a real name an alt starts like ("Cronox |
-     Daniel" on Danielle) still show. Not handled: a tag first ("Shadow priest | Ana" on
-     Shadowstep hides Ana, "[WST] Lath | Paul" shows on Laththuzad). Numbers on the stacked lines are padded with non-breaking spaces to the widest
+     or more (Thor for Thorvaldric, but Art still shows on Arthas), or when some run of its words,
+     joined, is exactly the character, whatever separates them ("Fox | RedFox", "Fox • Red Fox"
+     on Redfox, 2026-11-24). After the first word only an exact match hides it, so a class word
+     there ("Ida | Shadow priest" on Shadowstep) and a real name an alt starts like ("Zorvex |
+     Emil" on Emilie) still show. Not handled: a tag first ("Shadow priest | Ida" on
+     Shadowstep hides Ida, "[WST] Thor | Erik" shows on Thorvaldric). Numbers on the stacked lines are padded with non-breaking spaces to the widest
      one, so the names line up. Unverified: that Discord keeps the padding.
    - **Icon before the number** (2026-11-18, overturning number first on every line, built
      2026-11-17 so the roster and the lists under it read the same). Every line with a character

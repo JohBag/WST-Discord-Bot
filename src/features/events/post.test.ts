@@ -257,12 +257,12 @@ describe('numbers on the post', () => {
 
 	it('should show no spec icon on Absent, even for a character, but keep it on Tentative', () => {
 		const event = raid();
-		signUp(event, 'u1', 'Slanetz', 'PALADIN', 'retribution', 'absence');
+		signUp(event, 'u1', 'Velwyn', 'PALADIN', 'retribution', 'absence');
 		signUp(event, 'u2', 'Nel', 'MAGE', 'frost', 'tentative');
-		respond(event, 'u3', 'Bart', 'absence');
+		respond(event, 'u3', 'Olaf', 'absence');
 		assert.deepEqual(fieldsOf(event).slice(3), [
 			['❔ Tentative 1', ':frost: `2` Nel'],
-			['🚫 Absent 2', '`1` Slanetz, `3` Bart'],
+			['🚫 Absent 2', '`1` Velwyn, `3` Olaf'],
 		]);
 	});
 
@@ -289,40 +289,40 @@ describe('member names on roster lines', () => {
 	}
 
 	it('should leave out a member name that only repeats the character', () => {
-		assert.equal(line('Goatfan', 'Goatfan | Dave'), ':demonology: `1` **Goatfan**');
-		assert.equal(line('Zhartogar', 'Zhartogar 😈'), ':demonology: `1` **Zhartogar**');
-		assert.equal(line('Slanetz', 'Slanetz I Luís'), ':demonology: `1` **Slanetz**');
-		assert.equal(line('Laththuzad', 'Lath | Paul'), ':demonology: `1` **Laththuzad**');
+		assert.equal(line('Mossbeard', 'Mossbeard | Tim'), ':demonology: `1` **Mossbeard**');
+		assert.equal(line('Krimdar', 'Krimdar 😈'), ':demonology: `1` **Krimdar**');
+		assert.equal(line('Velwyn', 'Velwyn I Oskár'), ':demonology: `1` **Velwyn**');
+		assert.equal(line('Thorvaldric', 'Thor | Erik'), ':demonology: `1` **Thorvaldric**');
 		assert.equal(line('Lúthien', 'luthien'), ':demonology: `1` **Lúthien**');
-		assert.equal(line('Laththuzad', 'Lath|Paul'), ':demonology: `1` **Laththuzad**');
+		assert.equal(line('Thorvaldric', 'Thor|Erik'), ':demonology: `1` **Thorvaldric**');
 		assert.equal(line('Bo', 'Bo | Bob'), ':demonology: `1` **Bo**');
 		// A later part of the name can be the character, exactly
-		assert.equal(line('Bluejay', 'Jay | BlueJay'), ':demonology: `1` **Bluejay**');
-		assert.equal(line('Bluejay', 'Jay (Blue Jay)'), ':demonology: `1` **Bluejay**');
+		assert.equal(line('Redfox', 'Fox | RedFox'), ':demonology: `1` **Redfox**');
+		assert.equal(line('Redfox', 'Fox (Red Fox)'), ':demonology: `1` **Redfox**');
 		assert.equal(line('Al', 'Mary | Al'), ':demonology: `1` **Al**');
 		// Whatever the separator
-		for (const name of ['Jay • BlueJay', 'Jay-BlueJay', 'Jay – BlueJay', 'Jay l BlueJay', 'Jay 🐦 Blue Jay', 'Jay | Bluejay-Aggramar', 'Jay | 𝓑𝓵𝓾𝓮𝓙𝓪𝔂']) {
-			assert.equal(line('Bluejay', name), ':demonology: `1` **Bluejay**', name);
+		for (const name of ['Fox • RedFox', 'Fox-RedFox', 'Fox – RedFox', 'Fox l RedFox', 'Fox 🦊 Red Fox', 'Fox | Redfox-Aggramar', 'Fox | 𝓡𝓮𝓭𝓕𝓸𝔁']) {
+			assert.equal(line('Redfox', name), ':demonology: `1` **Redfox**', name);
 		}
 	});
 
 	it('should keep the member name for an alt or any other name', () => {
-		assert.equal(line('Cromantic', 'Cronox | Daniel'), ':demonology: `1` **Cromantic** Cronox | Daniel');
-		assert.equal(line('Mirthalien', 'Mircat | Niels'), ':demonology: `1` **Mirthalien** Mircat | Niels');
-		assert.equal(line('Albe', 'Al'), ':demonology: `1` **Albe** Al');
+		assert.equal(line('Zorander', 'Zorvex | Emil'), ':demonology: `1` **Zorander** Zorvex | Emil');
+		assert.equal(line('Belthalor', 'Belcat | Hugo'), ':demonology: `1` **Belthalor** Belcat | Hugo');
+		assert.equal(line('Alor', 'Al'), ':demonology: `1` **Alor** Al');
 		assert.equal(line('Arthas', 'Art | Bob'), ':demonology: `1` **Arthas** Art | Bob');
-		assert.equal(line('Danbearpig', 'Dan | Dan'), ':demonology: `1` **Danbearpig** Dan | Dan');
-		assert.equal(line('Goatfan', '😈'), ':demonology: `1` **Goatfan** 😈');
-		assert.equal(line('Regenerate', 'Beccy | Rebeccistan'), ':demonology: `1` **Regenerate** Beccy | Rebeccistan');
+		assert.equal(line('Benbadger', 'Ben | Ben'), ':demonology: `1` **Benbadger** Ben | Ben');
+		assert.equal(line('Mossbeard', '😈'), ':demonology: `1` **Mossbeard** 😈');
+		assert.equal(line('Renewed', 'Rosie | Rosiestan'), ':demonology: `1` **Renewed** Rosie | Rosiestan');
 		assert.equal(line('Arthas', 'Bob | Art'), ':demonology: `1` **Arthas** Bob | Art');
-		assert.equal(line('Sorin', 'Mochi | Ana'), ':demonology: `1` **Sorin** Mochi | Ana');
-		assert.equal(line('Toktar', 'Zhartogar 😈'), ':demonology: `1` **Toktar** Zhartogar 😈');
+		assert.equal(line('Talvek', 'Pudding | Ida'), ':demonology: `1` **Talvek** Pudding | Ida');
+		assert.equal(line('Grumlok', 'Krimdar 😈'), ':demonology: `1` **Grumlok** Krimdar 😈');
 		// Class and role words, and a real name an alt starts like, are not the character
-		assert.equal(line('Shadowstep', 'Ana | Shadow priest'), ':demonology: `1` **Shadowstep** Ana | Shadow priest');
+		assert.equal(line('Shadowstep', 'Ida | Shadow priest'), ':demonology: `1` **Shadowstep** Ida | Shadow priest');
 		assert.equal(line('Holycow', 'Tom (Holy pala)'), ':demonology: `1` **Holycow** Tom (Holy pala)');
 		assert.equal(line('Deathgrip', 'Kev | Death Knight'), ':demonology: `1` **Deathgrip** Kev | Death Knight');
-		assert.equal(line('Danielle', 'Cronox | Daniel'), ':demonology: `1` **Danielle** Cronox | Daniel');
-		assert.equal(line('Rowodent', 'Nwine'), ':demonology: `1` **Rowodent** Nwine');
+		assert.equal(line('Emilie', 'Zorvex | Emil'), ':demonology: `1` **Emilie** Zorvex | Emil');
+		assert.equal(line('Pipsqueek', 'Merlot'), ':demonology: `1` **Pipsqueek** Merlot');
 	});
 });
 

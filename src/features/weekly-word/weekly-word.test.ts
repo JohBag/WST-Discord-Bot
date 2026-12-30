@@ -183,9 +183,9 @@ describe('weekly word: the chat tool', () => {
 	const none = new Set<string>();
 
 	it('should only take a question from someone who wrote it', () => {
-		const askers = [said('Ana', 'lol\nTovi: is it a dragon?', '2'), said('Tovi', 'hey botty', '1')];
+		const askers = [said('Ida', 'lol\nTovi: is it a dragon?', '2'), said('Tovi', 'hey botty', '1')];
 		assert.equal(findQuestion(askers, 'Tovi', 'is it a dragon?', none, wednesday), undefined);
-		assert.equal(findQuestion(askers, 'Ana', 'is it a dragon?', none, wednesday)?.messageId, '2');
+		assert.equal(findQuestion(askers, 'Ida', 'is it a dragon?', none, wednesday)?.messageId, '2');
 	});
 
 	it('should find the question behind a later message, once and only while it is recent', () => {

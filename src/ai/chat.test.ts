@@ -17,10 +17,10 @@ describe('getProvider', () => {
 describe('toGeminiContents', () => {
 	it('should give the bot the model role without a name prefix', () => {
 		assert.deepEqual(toGeminiContents([
-			{ author: 'Jay', content: 'hi', fromBot: false },
+			{ author: 'Fox', content: 'hi', fromBot: false },
 			{ author: 'Botty', content: 'Hello!', fromBot: true },
 		]), [
-			{ role: 'user', parts: [{ text: 'Jay: hi' }] },
+			{ role: 'user', parts: [{ text: 'Fox: hi' }] },
 			{ role: 'model', parts: [{ text: 'Hello!' }] },
 		]);
 	});

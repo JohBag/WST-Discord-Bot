@@ -50,15 +50,15 @@ function numberTag(position: number, width: number): string {
 	return `\`${String(position).padStart(width, ' ')}\``;
 }
 
-// The words, without case or accents, split at anything that isn't a letter: "Goatfan | Dave",
-// "Goatfan|Dave" and "Zhartogar 😈" give goatfan, dave and zhartogar. NFKC first turns styled
-// letters (𝓑𝓵𝓾𝓮) into plain ones
+// The words, without case or accents, split at anything that isn't a letter: "Mossbeard | Tim",
+// "Mossbeard|Tim" and "Krimdar 😈" give mossbeard, tim and krimdar. NFKC first turns styled
+// letters (𝓡𝓮𝓭) into plain ones
 function words(name: string): string[] {
 	return name.normalize('NFKC').split(/[^\p{L}\p{M}]+/u).map(realmKey).filter(Boolean);
 }
 
-// Whether some run of words, joined, is exactly the character: bluejay in "Jay | BlueJay",
-// "Jay • Blue Jay" or "Jay-BlueJay", whatever the separator
+// Whether some run of words, joined, is exactly the character: redfox in "Fox | RedFox",
+// "Fox • Red Fox" or "Fox-RedFox", whatever the separator
 function containsName(list: string[], character: string): boolean {
 	return list.some((_, start) => {
 		let joined = '';
@@ -76,11 +76,11 @@ function containsName(list: string[], character: string): boolean {
 }
 
 // The member's name only adds something when it isn't the character's name again: its first word
-// is the character, or one is short for the other at 4 letters or more (Lath for Laththuzad, but a
+// is the character, or one is short for the other at 4 letters or more (Thor for Thorvaldric, but a
 // 3-letter nickname like Art still shows on an alt called Arthas), or some run of its words is
-// exactly the character ("Jay | BlueJay" on Bluejay). Words after the first only hide on an exact
-// match, so tags there ("Ana | Shadow priest" on Shadowstep) and a real name an alt starts like
-// ("Cronox | Daniel" on Danielle) still show
+// exactly the character ("Fox | RedFox" on Redfox). Words after the first only hide on an exact
+// match, so tags there ("Ida | Shadow priest" on Shadowstep) and a real name an alt starts like
+// ("Zorvex | Emil" on Emilie) still show
 function memberAddsToName(characterName: string, displayName: string): boolean {
 	const character = words(characterName)[0];
 	if (!character) {

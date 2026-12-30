@@ -42,26 +42,26 @@ const officer = fakeMember('Officer', [config.roles.officer, memberId]).member;
 
 describe('promote', () => {
 	it('should swap Visitor for Probationer in one change and keep other roles', async () => {
-		const { member, calls } = fakeMember('Jay', ['raider', visitorId]);
-		assert.equal(await promote(officer, member), 'Jay is now a Probationer.');
+		const { member, calls } = fakeMember('Fox', ['raider', visitorId]);
+		assert.equal(await promote(officer, member), 'Fox is now a Probationer.');
 		assert.deepEqual(calls, [['raider', probationerId]]);
 	});
 
 	it('should swap Probationer for Member', async () => {
-		const { member, calls } = fakeMember('Jay', [probationerId]);
-		assert.equal(await promote(officer, member), 'Jay is now a Member.');
+		const { member, calls } = fakeMember('Fox', [probationerId]);
+		assert.equal(await promote(officer, member), 'Fox is now a Member.');
 		assert.deepEqual(calls, [[memberId]]);
 	});
 
 	it('should refuse anyone without the Officer role', async () => {
-		const notOfficer = fakeMember('Bart', [memberId]).member;
-		const { member, calls } = fakeMember('Jay', [visitorId]);
+		const notOfficer = fakeMember('Olaf', [memberId]).member;
+		const { member, calls } = fakeMember('Fox', [visitorId]);
 		await assert.rejects(promote(notOfficer, member), { message: 'Only officers can promote members.' });
 		assert.deepEqual(calls, []);
 	});
 
 	it('should change nothing when a rank sits above Botty', async () => {
-		const { member, calls } = fakeMember('Jay', [visitorId], fakeGuild([probationerId]));
+		const { member, calls } = fakeMember('Fox', [visitorId], fakeGuild([probationerId]));
 		await assert.rejects(promote(officer, member), {
 			message: "I can't hand out or take away Probationer. My role has to be above every rank in Server Settings > Roles.",
 		});
@@ -69,41 +69,41 @@ describe('promote', () => {
 	});
 
 	it('should change nothing without the Manage Roles permission', async () => {
-		const { member, calls } = fakeMember('Jay', [visitorId], fakeGuild([], false));
+		const { member, calls } = fakeMember('Fox', [visitorId], fakeGuild([], false));
 		await assert.rejects(promote(officer, member), { message: 'I need the Manage Roles permission to change ranks.' });
 		assert.deepEqual(calls, []);
 	});
 
 	it('should refuse a Member', async () => {
-		const { member, calls } = fakeMember('Jay', [memberId]);
-		await assert.rejects(promote(officer, member), { message: 'Jay is already a Member, the highest rank.' });
+		const { member, calls } = fakeMember('Fox', [memberId]);
+		await assert.rejects(promote(officer, member), { message: 'Fox is already a Member, the highest rank.' });
 		assert.deepEqual(calls, []);
 	});
 });
 
 describe('demote', () => {
 	it('should swap Member for Probationer in one change and keep other roles', async () => {
-		const { member, calls } = fakeMember('Jay', ['raider', memberId]);
-		assert.equal(await demote(officer, member), 'Jay is now a Probationer.');
+		const { member, calls } = fakeMember('Fox', ['raider', memberId]);
+		assert.equal(await demote(officer, member), 'Fox is now a Probationer.');
 		assert.deepEqual(calls, [['raider', probationerId]]);
 	});
 
 	it('should swap Probationer for Visitor', async () => {
-		const { member, calls } = fakeMember('Jay', [probationerId]);
-		assert.equal(await demote(officer, member), 'Jay is now a Visitor.');
+		const { member, calls } = fakeMember('Fox', [probationerId]);
+		assert.equal(await demote(officer, member), 'Fox is now a Visitor.');
 		assert.deepEqual(calls, [[visitorId]]);
 	});
 
 	it('should refuse anyone without the Officer role', async () => {
-		const notOfficer = fakeMember('Bart', [memberId]).member;
-		const { member, calls } = fakeMember('Jay', [memberId]);
+		const notOfficer = fakeMember('Olaf', [memberId]).member;
+		const { member, calls } = fakeMember('Fox', [memberId]);
 		await assert.rejects(demote(notOfficer, member), { message: 'Only officers can demote members.' });
 		assert.deepEqual(calls, []);
 	});
 
 	it('should leave officers alone, including the officer running it', async () => {
-		const target = fakeMember('Mochi', [config.roles.officer, memberId]);
-		await assert.rejects(demote(officer, target.member), { message: "Mochi is an officer or above. Officers can't be demoted." });
+		const target = fakeMember('Pudding', [config.roles.officer, memberId]);
+		await assert.rejects(demote(officer, target.member), { message: "Pudding is an officer or above. Officers can't be demoted." });
 		assert.deepEqual(target.calls, []);
 
 		const self = fakeMember('Officer', [config.roles.officer, memberId]);
@@ -112,32 +112,32 @@ describe('demote', () => {
 	});
 
 	it('should leave anyone with a role above Officer alone', async () => {
-		const { member, calls } = fakeMember('Bart', ['gm', memberId]);
-		await assert.rejects(demote(officer, member), { message: "Bart is an officer or above. Officers can't be demoted." });
+		const { member, calls } = fakeMember('Olaf', ['gm', memberId]);
+		await assert.rejects(demote(officer, member), { message: "Olaf is an officer or above. Officers can't be demoted." });
 		assert.deepEqual(calls, []);
 	});
 
 	it('should give an officer without a rank the officer message', async () => {
-		const { member, calls } = fakeMember('Mochi', [config.roles.officer]);
-		await assert.rejects(demote(officer, member), { message: "Mochi is an officer or above. Officers can't be demoted." });
+		const { member, calls } = fakeMember('Pudding', [config.roles.officer]);
+		await assert.rejects(demote(officer, member), { message: "Pudding is an officer or above. Officers can't be demoted." });
 		assert.deepEqual(calls, []);
 	});
 
 	it('should refuse a non-officer before saying anything about the target', async () => {
-		const notOfficer = fakeMember('Jay', [memberId]).member;
-		const { member, calls } = fakeMember('Mochi', [config.roles.officer, memberId]);
+		const notOfficer = fakeMember('Fox', [memberId]).member;
+		const { member, calls } = fakeMember('Pudding', [config.roles.officer, memberId]);
 		await assert.rejects(demote(notOfficer, member), { message: 'Only officers can demote members.' });
 		assert.deepEqual(calls, []);
 	});
 
 	it('should refuse a Visitor', async () => {
-		const { member, calls } = fakeMember('Jay', [visitorId]);
-		await assert.rejects(demote(officer, member), { message: 'Jay is already a Visitor, the lowest rank.' });
+		const { member, calls } = fakeMember('Fox', [visitorId]);
+		await assert.rejects(demote(officer, member), { message: 'Fox is already a Visitor, the lowest rank.' });
 		assert.deepEqual(calls, []);
 	});
 
 	it('should change nothing when the rank being taken away sits above Botty', async () => {
-		const { member, calls } = fakeMember('Jay', [memberId], fakeGuild([memberId]));
+		const { member, calls } = fakeMember('Fox', [memberId], fakeGuild([memberId]));
 		await assert.rejects(demote(officer, member), {
 			message: "I can't hand out or take away Member. My role has to be above every rank in Server Settings > Roles.",
 		});
@@ -145,13 +145,13 @@ describe('demote', () => {
 	});
 
 	it('should drop a higher rank held alongside and change only that', async () => {
-		const { member, calls } = fakeMember('Jay', [probationerId, memberId]);
-		assert.equal(await demote(officer, member), 'Jay is now a Probationer.');
+		const { member, calls } = fakeMember('Fox', [probationerId, memberId]);
+		assert.equal(await demote(officer, member), 'Fox is now a Probationer.');
 		assert.deepEqual(calls, [[probationerId]]);
 	});
 
 	it('should change nothing when the rank being given sits above Botty', async () => {
-		const { member, calls } = fakeMember('Jay', [memberId], fakeGuild([probationerId]));
+		const { member, calls } = fakeMember('Fox', [memberId], fakeGuild([probationerId]));
 		await assert.rejects(demote(officer, member), {
 			message: "I can't hand out or take away Probationer. My role has to be above every rank in Server Settings > Roles.",
 		});
@@ -164,14 +164,14 @@ describe('rank commands', () => {
 	const slash = (target: GuildMember) => ({ inCachedGuild: () => true, member: officer, options: { getMember: () => target } });
 	const menu = (target: GuildMember) => ({ inCachedGuild: () => true, member: officer, targetMember: target });
 	const cases = [
-		{ command: commands.promote, name: 'promote', interaction: slash, expected: 'Jay is now a Member.' },
-		{ command: commands.promoteMenu, name: 'Promote', interaction: menu, expected: 'Jay is now a Member.' },
-		{ command: commands.demote, name: 'demote', interaction: slash, expected: 'Jay is now a Visitor.' },
-		{ command: commands.demoteMenu, name: 'Demote', interaction: menu, expected: 'Jay is now a Visitor.' },
+		{ command: commands.promote, name: 'promote', interaction: slash, expected: 'Fox is now a Member.' },
+		{ command: commands.promoteMenu, name: 'Promote', interaction: menu, expected: 'Fox is now a Member.' },
+		{ command: commands.demote, name: 'demote', interaction: slash, expected: 'Fox is now a Visitor.' },
+		{ command: commands.demoteMenu, name: 'Demote', interaction: menu, expected: 'Fox is now a Visitor.' },
 	];
 	for (const { command, name, interaction, expected } of cases) {
 		it(`${name} should reply "${expected}" for a Probationer`, async () => {
-			const { member } = fakeMember('Jay', [probationerId]);
+			const { member } = fakeMember('Fox', [probationerId]);
 			assert.equal(command.data.name, name);
 			assert.equal(await command.execute(interaction(member) as any), expected);
 		});

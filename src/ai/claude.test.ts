@@ -26,43 +26,43 @@ describe('systemBlocks', () => {
 
 describe('toClaudeMessages', () => {
 	it('should prefix other people with their name but not the bot', () => {
-		assert.deepEqual(toClaudeMessages([user('Jay', 'hi botty'), bot('Hello!'), user('Jay', 'thanks')]), [
-			{ role: 'user', content: 'Jay: hi botty' },
+		assert.deepEqual(toClaudeMessages([user('Fox', 'hi botty'), bot('Hello!'), user('Fox', 'thanks')]), [
+			{ role: 'user', content: 'Fox: hi botty' },
 			{ role: 'assistant', content: 'Hello!' },
-			{ role: 'user', content: 'Jay: thanks' },
+			{ role: 'user', content: 'Fox: thanks' },
 		]);
 	});
 
 	it('should merge people talking in a row into one turn', () => {
-		assert.deepEqual(toClaudeMessages([user('Jay', 'wipe'), user('Mochi', 'again'), bot('Oof.'), bot('Try again.'), user('Jay', 'botty?')]), [
-			{ role: 'user', content: 'Jay: wipe\nMochi: again' },
+		assert.deepEqual(toClaudeMessages([user('Fox', 'wipe'), user('Pudding', 'again'), bot('Oof.'), bot('Try again.'), user('Fox', 'botty?')]), [
+			{ role: 'user', content: 'Fox: wipe\nPudding: again' },
 			{ role: 'assistant', content: 'Oof.\nTry again.' },
-			{ role: 'user', content: 'Jay: botty?' },
+			{ role: 'user', content: 'Fox: botty?' },
 		]);
 	});
 
 	it('should drop bot messages at the start and end', () => {
-		assert.deepEqual(toClaudeMessages([bot('Earlier'), user('Jay', 'hi'), bot('Already answered')]), [
-			{ role: 'user', content: 'Jay: hi' },
+		assert.deepEqual(toClaudeMessages([bot('Earlier'), user('Fox', 'hi'), bot('Already answered')]), [
+			{ role: 'user', content: 'Fox: hi' },
 		]);
 	});
 
 	it('should say what a message replies to', () => {
-		const reply: ChatMessage = { author: 'Jay', content: 'Spelt aye', fromBot: false, replyTo: { author: 'Bart', content: 'i' } };
+		const reply: ChatMessage = { author: 'Fox', content: 'Just the one letter', fromBot: false, replyTo: { author: 'Olaf', content: 'i' } };
 		assert.deepEqual(toClaudeMessages([reply]), [
-			{ role: 'user', content: 'Jay (replying to Bart: "i"): Spelt aye' },
+			{ role: 'user', content: 'Fox (replying to Olaf: "i"): Just the one letter' },
 		]);
 	});
 
 	it('should put pictures right after the line they came with', () => {
 		const image = { mediaType: 'image/png' as const, data: 'abc' };
-		const withPicture: ChatMessage = { author: 'Lath', content: 'look\n[picture]', fromBot: false, images: [image] };
-		assert.deepEqual(toClaudeMessages([user('Jay', 'hi'), withPicture, user('Jay', 'lol')]), [
+		const withPicture: ChatMessage = { author: 'Thor', content: 'look\n[picture]', fromBot: false, images: [image] };
+		assert.deepEqual(toClaudeMessages([user('Fox', 'hi'), withPicture, user('Fox', 'lol')]), [
 			{
 				role: 'user', content: [
-					{ type: 'text', text: 'Jay: hi\nLath: look\n[picture]' },
+					{ type: 'text', text: 'Fox: hi\nThor: look\n[picture]' },
 					{ type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'abc' } },
-					{ type: 'text', text: 'Jay: lol' },
+					{ type: 'text', text: 'Fox: lol' },
 				],
 			},
 		]);
@@ -70,9 +70,9 @@ describe('toClaudeMessages', () => {
 
 	it('should mark a long pause before the message that ends it', () => {
 		const hour = 60 * 60 * 1000;
-		const afterPause: ChatMessage = { author: 'Mochi', content: 'new meme', fromBot: false, pauseBefore: 14 * hour + 10 * 60 * 1000 };
-		assert.deepEqual(toClaudeMessages([user('Jay', 'old meme'), afterPause]), [
-			{ role: 'user', content: 'Jay: old meme\n(14 hours later)\nMochi: new meme' },
+		const afterPause: ChatMessage = { author: 'Pudding', content: 'new meme', fromBot: false, pauseBefore: 14 * hour + 10 * 60 * 1000 };
+		assert.deepEqual(toClaudeMessages([user('Fox', 'old meme'), afterPause]), [
+			{ role: 'user', content: 'Fox: old meme\n(14 hours later)\nPudding: new meme' },
 		]);
 	});
 
