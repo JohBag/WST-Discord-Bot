@@ -16,6 +16,7 @@ import type {
 	ModalSubmitInteraction,
 	StringSelectMenuInteraction,
 } from 'discord.js';
+import { colors } from '../../core/colors.js';
 import { row } from '../../core/components.js';
 import log from '../../core/log.js';
 import { isOfficer } from '../../core/officer.js';
@@ -41,7 +42,6 @@ import type { GameId } from '../../wow/games.js';
 // shows: the member themselves, or the member an officer opened with /characters member
 export const charactersPrefix = 'characters:';
 
-const color = 0x3498DB;
 const noOffSpec = 'none';
 
 // What the private panel shows. A notice is the line above it saying what just happened
@@ -146,7 +146,7 @@ class Panel {
 			lines.push('');
 		}
 		const embed = new EmbedBuilder()
-			.setColor(color)
+			.setColor(colors.blue)
 			.setTitle(this.ownerName ? `${this.ownerName}'s characters` : 'Your characters')
 			.setDescription(lines.join('\n').trim())
 			.setFooter({ text: '⭐ Main, used for raid sign-ups' });
@@ -171,7 +171,7 @@ class Panel {
 	// closing the form. 13 classes fit in three rows of five, with Back on a fourth
 	private pickClass(game: GameId, then?: string, notice?: string): PanelContent {
 		const embed = new EmbedBuilder()
-			.setColor(color)
+			.setColor(colors.blue)
 			.setTitle(`New ${gameName(game)} character`)
 			.setDescription('Pick a class.');
 		const classButtons = games[game].classes.map(c => this.button(`class:${game}:${c.id}${then ? `:${then}` : ''}`, c.name));
@@ -198,7 +198,7 @@ class Panel {
 			`Off-spec: ${offSpec?.name ?? 'None'}`,
 		);
 		const embed = new EmbedBuilder()
-			.setColor(color)
+			.setColor(colors.blue)
 			.setTitle(`${character.main ? '⭐ ' : ''}${character.name}`)
 			.setDescription(lines.join('\n'));
 		if (character.main) {

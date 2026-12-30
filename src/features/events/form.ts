@@ -1,14 +1,16 @@
-import { ButtonStyle, LabelBuilder, MessageFlags, ModalBuilder, PermissionFlagsBits, StringSelectMenuBuilder, TextInputBuilder, TextInputStyle } from 'discord.js';
+import { ButtonStyle, LabelBuilder, MessageFlags, ModalBuilder, StringSelectMenuBuilder, TextInputBuilder, TextInputStyle } from 'discord.js';
 import type { ChatInputCommandInteraction, ModalSubmitInteraction } from 'discord.js';
 import { row } from '../../core/components.js';
 import log from '../../core/log.js';
 import { isOfficer } from '../../core/officer.js';
+import { channelToPostIn } from '../../core/posting.js';
+import UserError from '../../core/user-error.js';
 import { formatWhen, parseWhen } from '../../core/when.js';
 import { gameName, isGameId } from '../../wow/games.js';
 import type { GameId } from '../../wow/games.js';
-import { button, displayNameOf } from './interactions.js';
-import type { ComponentInteraction } from './interactions.js';
-import { eventPrefix } from './post.js';
+import { displayNameOf } from '../../core/interactions.js';
+import type { ComponentInteraction } from '../../core/interactions.js';
+import { button, eventPrefix } from './post.js';
 import { postEvent } from './post-updates.js';
 import { reminderLead } from './reminders.js';
 import { createSeries, isRepeating, loadSeries, saveSeries } from './series.js';
@@ -145,14 +147,14 @@ export async function createFromForm(interaction: ModalSubmitInteraction, game: 
 	}
 	// The post goes where the command was used (decided 2026-11-16)
 	const channelId = interaction.channelId!;
-	const channel = await interaction.client.channels.fetch(channelId).catch(() => null);
-	const where = 'this channel';
-	const me = interaction.client.user;
-	const canPost = !!channel && channel.isTextBased() && 'send' in channel && (!('permissionsFor' in channel)
-		|| !!channel.permissionsFor(me)?.has([PermissionFlagsBits.ViewChannel, channel.isThread() ? PermissionFlagsBits.SendMessagesInThreads : PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks]));
-	if (!canPost) {
+	try {
+		await channelToPostIn(interaction.client, channelId);
+	} catch (error) {
+		if (!(error instanceof UserError)) {
+			throw error;
+		}
 		drafts.set(draftKey(interaction.user.id), { game, kind, values });
-		await interaction.editReply(rejected(`I can't post in ${where}. I need to see it, send messages and embed links there.`));
+		await interaction.editReply(rejected(error.message));
 		return;
 	}
 	const event = createEvent({
@@ -187,7 +189,7 @@ export async function createFromForm(interaction: ModalSubmitInteraction, game: 
 			saveSeries(all);
 		}
 		drafts.set(draftKey(interaction.user.id), { game, kind, values });
-		await interaction.editReply(rejected(`Posting in ${where} failed.`));
+		await interaction.editReply(rejected('Posting in this channel failed.'));
 		return;
 	}
 	drafts.delete(draftKey(interaction.user.id));

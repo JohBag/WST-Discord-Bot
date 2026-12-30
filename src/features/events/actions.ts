@@ -2,7 +2,7 @@ import { MessageFlags } from 'discord.js';
 import { isOfficer } from '../../core/officer.js';
 import { isGameId } from '../../wow/games.js';
 import { createFromForm, retryForm } from './form.js';
-import type { AnyInteraction } from './interactions.js';
+import type { AnyInteraction } from '../../core/interactions.js';
 import { handleManage, saveFromForm } from './manage.js';
 import { eventPrefix } from './post.js';
 import { handleAnswer, isAnswer } from './signup.js';

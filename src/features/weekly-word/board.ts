@@ -1,4 +1,5 @@
 import { EmbedBuilder, escapeMarkdown } from 'discord.js';
+import { colors } from '../../core/colors.js';
 import { config } from '../../core/config.js';
 import { answers, countedQuestions } from './store.js';
 import type { GameStore, Round } from './store.js';
@@ -9,7 +10,6 @@ import type { Word } from './words.js';
 
 // An embed's description holds 4096 characters
 const maxLength = 4000;
-const colors = { open: 0x0099FF, named: 0x3BA55D, notNamed: 0x95A5A6 };
 
 export function boardEmbed(store: GameStore, word: Word): EmbedBuilder {
 	const round = store.round!;
@@ -18,7 +18,7 @@ export function boardEmbed(store: GameStore, word: Word): EmbedBuilder {
 		: ended.winner ? lines.named(ended.winner, word.answer, countedQuestions(round).length)
 		: lines.notNamed(word.answer);
 	return new EmbedBuilder()
-		.setColor(!ended ? colors.open : ended.winner ? colors.named : colors.notNamed)
+		.setColor(!ended ? colors.blue : ended.winner ? colors.green : colors.grey)
 		.setTitle(ended ? `${title}: ${word.answer}` : title)
 		.setDescription([head, `**Questions asked: ${countedQuestions(round).length}**`, ...groups(round, maxLength - head.length - 50)].join('\n\n'))
 		.setFooter({ text: `Score: Guild ${store.score.guild}, Botty ${store.score.botty}` });

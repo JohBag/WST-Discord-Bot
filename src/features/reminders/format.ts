@@ -1,4 +1,5 @@
 import { EmbedBuilder } from 'discord.js';
+import { colors } from '../../core/colors.js';
 import type { Reminder } from './store.js';
 
 // The text of confirmations, lists and the reminder itself
@@ -27,7 +28,7 @@ function forWhom(reminder: Reminder, channelId: string): string {
 
 export type CardState = 'set' | 'sent' | 'cancelled';
 
-const cardColors: Record<CardState, number> = { set: 0x0099FF, sent: 0x95A5A6, cancelled: 0x95A5A6 };
+const cardColors: Record<CardState, number> = { set: colors.blue, sent: colors.grey, cancelled: colors.grey };
 const cardIcons: Record<CardState, string> = { set: '⏰', sent: '✅', cancelled: '❌' };
 const cardSuffix: Record<CardState, string> = { set: '', sent: ' sent', cancelled: ' cancelled' };
 

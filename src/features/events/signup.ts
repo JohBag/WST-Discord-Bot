@@ -6,10 +6,10 @@ import type { GameId, SignupRole } from '../../wow/games.js';
 import { buildCharacterPanel, setSignupHook } from '../characters/character-panel.js';
 import { characterName, charactersOf, homeRealm, loadCharacters } from '../characters/characters.js';
 import type { Character } from '../characters/characters.js';
-import { button, displayNameOf, show } from './interactions.js';
-import type { ComponentInteraction } from './interactions.js';
-import { eventPrefix } from './post.js';
-import { redrawAfterClick, updatePost } from './post-updates.js';
+import { displayNameOf, show } from '../../core/interactions.js';
+import type { ComponentInteraction } from '../../core/interactions.js';
+import { button, eventPrefix } from './post.js';
+import { updatePostByClick, updatePost } from './post-updates.js';
 import { choiceValue, findChoice, lastRole, loadEvents, respond, saveEvents, signupChoices, withdraw } from './store.js';
 import type { EventStore, RaidEvent, Signup, SignupChoice, SignupStatus } from './store.js';
 
@@ -121,7 +121,7 @@ async function answer(interaction: ButtonInteraction, store: EventStore, event: 
 	if (event.kind === 'event' || !characterStatuses.includes(status)) {
 		respond(event, userId, name, status);
 		saveEvents(store);
-		await redrawAfterClick(interaction, event.id);
+		await updatePostByClick(interaction, event.id);
 		return;
 	}
 
@@ -130,7 +130,7 @@ async function answer(interaction: ButtonInteraction, store: EventStore, event: 
 	if (existing?.character) {
 		respond(event, userId, name, status);
 		saveEvents(store);
-		await redrawAfterClick(interaction, event.id);
+		await updatePostByClick(interaction, event.id);
 		return;
 	}
 
@@ -147,7 +147,7 @@ async function answer(interaction: ButtonInteraction, store: EventStore, event: 
 	// The post shows the answer. My sign-up switches character, spec or role
 	respond(event, userId, name, status, pick.choice);
 	saveEvents(store);
-	await redrawAfterClick(interaction, event.id);
+	await updatePostByClick(interaction, event.id);
 }
 
 // After a character was added from a sign-up: sign up with it and answer in the same private message
@@ -199,7 +199,7 @@ export async function handleAnswer(interaction: ComponentInteraction, store: Eve
 			return;
 		}
 		saveEvents(store);
-		await redrawAfterClick(interaction as ButtonInteraction, event.id);
+		await updatePostByClick(interaction as ButtonInteraction, event.id);
 		return;
 	}
 	if (action === 'choose' || action === 'role') {

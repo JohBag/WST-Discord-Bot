@@ -1,4 +1,4 @@
-// Every redraw of a sign-up post, whether a message edit or a click's own reply, waits for the one
+// Every redraw of a post that members click on (sign-ups, votes), whether a message edit or a click's own reply, waits for the one
 // before it to land. Each draws the latest saved state when its turn comes, so none can land after a
 // newer one with an older roster
 
@@ -10,11 +10,11 @@ interface PostQueue {
 
 const queues = new Map<string, PostQueue>();
 
-function queueOf(eventId: string): PostQueue {
-	let queue = queues.get(eventId);
+function queueOf(postKey: string): PostQueue {
+	let queue = queues.get(postKey);
 	if (!queue) {
 		queue = { tail: Promise.resolve() };
-		queues.set(eventId, queue);
+		queues.set(postKey, queue);
 	}
 	return queue;
 }
@@ -27,8 +27,8 @@ function enqueue(queue: PostQueue, redraw: () => Promise<void>): Promise<void> {
 }
 
 // A message edit of the post. Message edits are rate-limited per channel, so clicks don't use them
-export function queueEdit(eventId: string, edit: () => Promise<void>): Promise<void> {
-	const queue = queueOf(eventId);
+export function queueEdit(postKey: string, edit: () => Promise<void>): Promise<void> {
+	const queue = queueOf(postKey);
 	if (queue.waitingEdit) {
 		return queue.waitingEdit;
 	}
@@ -55,14 +55,14 @@ export const answerClickWithin = 2000;
 
 // A click's own reply isn't rate-limited like message edits, so the post redraws through it, in turn
 // with every other redraw. Usually nothing is ahead and it shows at once
-export function queueClick(eventId: string, reply: ClickReply, within = answerClickWithin): Promise<void> {
+export function queueClick(postKey: string, reply: ClickReply, within = answerClickWithin): Promise<void> {
 	let answered: Promise<unknown> | undefined;
 	const timer = setTimeout(() => {
 		answered = reply.answer();
 		// Its failure is reported when the click's turn comes
 		answered.catch(() => {});
 	}, within);
-	return enqueue(queueOf(eventId), async () => {
+	return enqueue(queueOf(postKey), async () => {
 		clearTimeout(timer);
 		if (answered) {
 			await answered;
