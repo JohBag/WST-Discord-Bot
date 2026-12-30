@@ -2,7 +2,7 @@ import { config } from '../../core/config.js';
 import { load } from '../../core/storage.js';
 import { exampleGuess } from './text.js';
 
-// The words for the weekly guessing game, in the git-ignored config/weekly-words.json: the repo is
+// The words for the guessing game, in the git-ignored config/weekly-words.json: the repo is
 // public, so members could read them here. Never log a word or put one in an error
 
 export const categories = ['creature', 'character', 'place', 'item', 'spell'] as const;

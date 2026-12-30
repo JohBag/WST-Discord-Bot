@@ -3,6 +3,14 @@
 What's built, what's parked and why. Newest first. This repo is public: describe situations, never
 quote guild members or name them.
 
+## 2026-12-30: Guess the Word, one word after another
+
+The next word now comes within a minute of the last one being named, instead of on Monday, and everyone gets a
+new question with it. A word nobody names ends after seven days. Details in `docs/weekly-word.md`.
+
+- **What it costs.** The game no longer goes quiet for the rest of the week after a win, and it uses up several
+  words a week. The bot's owner hears about it when five are left.
+
 ## 2026-12-29: What a reply costs
 
 - **The part of a chat reply that's always the same is cached** (the tools and `prompt.txt`, about 5,000 of
@@ -16,7 +24,7 @@ quote guild members or name them.
 - **Haiku 5.5 for the check on who a message is meant for** (`chat.directedModel`). It would save about $0.30
   on a busy day, but got 66 and 68 of 73 real messages right, against 69 on Sonnet 5.5.
 - **A cheaper model for the replies or for the guessing game's answers.** The game's checks run a few dozen
-  times a day at most, and a wrong answer spoils a week.
+  times a day at most, and a wrong answer spoils a word.
 
 ## 2026-12-29: Answering in English
 

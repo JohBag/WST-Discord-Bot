@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { endRound, hasAskedToday, isOpen, nextQuestionAt, weekOf, weekToStart } from './store.js';
+import { canStart, endRound, hasAskedToday, isOpen, nextQuestionAt, pickWord } from './store.js';
 import type { Answer, GameStore, Round } from './store.js';
 import { guessedName, isNamed, unusedWords } from './words.js';
 import type { Word } from './words.js';
@@ -13,14 +13,15 @@ import { selectTools, wordTool } from '../../ai/tools.js';
 const hour = 60 * 60 * 1000;
 // Wednesday 30 December 2026, 20:00 in Paris (UTC+1)
 const wednesday = Date.UTC(2026, 11, 30, 19, 0);
-const mondayMorning = Date.UTC(2026, 11, 28, 9, 0);
-const weekEnd = Date.UTC(2027, 0, 3, 23, 0);
+const start = Date.UTC(2026, 11, 28, 9, 0);
+// Monday 4 January, 10:00 in Paris
+const end = Date.UTC(2027, 0, 4, 9, 0);
 
 const word: Word = { id: 'w1', answer: 'The Lich King', category: 'character', accepted: ['Lich King', 'Arthas', 'Arthas Menethil'], facts: [] };
 
 function round(questions: { userId?: string; text?: string; answer?: Answer; at?: number }[] = []): Round {
 	return {
-		week: '2026-12-28', wordId: 'w1', channelId: 'c', endsAt: weekEnd,
+		wordId: 'w1', channelId: 'c', startedAt: start, endsAt: end, boardId: 'b',
 		questions: questions.map(q => ({ userId: 'u1', userName: 'Tovi', text: 'Is it undead?', answer: 'yes', at: wednesday, ...q })),
 	};
 }
@@ -29,34 +30,45 @@ function store(current?: Round): GameStore {
 	return { round: current, usedWords: [], score: { guild: 3, botty: 1 } };
 }
 
-describe('weekly word: weeks and turns', () => {
-	it('should run from Monday 10:00 to midnight after Sunday, across a new year', () => {
-		assert.deepEqual(weekOf(wednesday), { key: '2026-12-28', startsAt: mondayMorning, endsAt: weekEnd, nextStartsAt: weekEnd + 10 * hour });
-		assert.equal(weekOf(weekEnd - 1).key, '2026-12-28');
-		assert.equal(weekOf(weekEnd).key, '2027-01-04');
+describe('weekly word: words and turns', () => {
+	it('should start the next word once the result is posted and on the board', () => {
+		assert.equal(canStart(undefined, wednesday), true);
+		const game = store(round());
+		assert.equal(canStart(game.round, wednesday), false);
+		endRound(game, wednesday, 'Tovi');
+		assert.equal(canStart(game.round, wednesday), false);
+		game.round!.unannouncedSince = undefined;
+		assert.equal(canStart(game.round, wednesday), false);
+		game.round!.boardStale = false;
+		assert.equal(canStart(game.round, wednesday), true);
 	});
 
-	it('should keep the clock times in a week with a daylight saving change', () => {
-		// Summer time starts on Sunday 28 March 2027
-		const week = weekOf(Date.UTC(2027, 2, 24, 12, 0));
-		assert.equal(week.startsAt, Date.UTC(2027, 2, 22, 9, 0));
-		assert.equal(week.endsAt, Date.UTC(2027, 2, 28, 22, 0));
+	it('should not wait forever for a result that can\'t be posted', () => {
+		const game = store(round());
+		endRound(game, wednesday, 'Tovi');
+		assert.equal(canStart(game.round, wednesday + hour - 1), false);
+		assert.equal(canStart(game.round, wednesday + hour), true);
 	});
 
-	it('should start one word a week, late when it was offline, and not after an early win', () => {
-		assert.equal(weekToStart(store(), mondayMorning - 1), undefined);
-		assert.equal(weekToStart(store(), mondayMorning)?.key, '2026-12-28');
-		assert.equal(weekToStart(store(), wednesday)?.key, '2026-12-28');
-		const won = store(round());
-		endRound(won, wednesday, 'Tovi');
-		assert.equal(weekToStart(won, wednesday), undefined);
-		assert.equal(weekToStart(won, weekEnd + 9 * hour), undefined);
-		assert.equal(weekToStart(won, weekEnd + 10 * hour)?.key, '2027-01-04');
+	it('should not be open before its board is up', () => {
+		assert.equal(isOpen({ ...round(), startedAt: undefined }, wednesday), false);
 	});
 
-	it('should not start a word with less than two days left', () => {
-		assert.equal(weekToStart(store(), weekEnd - 48 * hour)?.key, '2026-12-28');
-		assert.equal(weekToStart(store(), weekEnd - 48 * hour + 1), undefined);
+	it('should not wait for a board that was never posted', () => {
+		const game = store({ ...round(), boardId: undefined });
+		endRound(game, wednesday);
+		game.round!.unannouncedSince = undefined;
+		assert.equal(canStart(game.round, wednesday), true);
+	});
+
+	it('should give a new word seven days and everyone a new question', () => {
+		const game = store(round([{}]));
+		assert.equal(hasAskedToday(game.round!, 'u1', wednesday, 1), true);
+		pickWord(game, 'w2', 'c', wednesday);
+		assert.equal(hasAskedToday(game.round!, 'u1', wednesday, 1), false);
+		assert.equal(game.round!.endsAt, Date.UTC(2027, 0, 6, 19, 0));
+		assert.equal(game.round!.previousWordId, 'w1');
+		assert.deepEqual(game.usedWords, ['w2']);
 	});
 
 	it('should give each member one question a day, new at midnight', () => {
@@ -76,14 +88,14 @@ describe('weekly word: weeks and turns', () => {
 		assert.equal(hasAskedToday(asked, 'u1', wednesday, 1), true);
 	});
 
-	it('should point to the next word once Sunday has been used', () => {
-		assert.equal(nextQuestionAt(round(), weekEnd - hour), weekEnd + 10 * hour);
+	it('should point to the next word when that comes before midnight', () => {
+		assert.equal(nextQuestionAt(round(), end - hour), end);
 	});
 
-	it('should close when named or when the week is over, and count the score', () => {
+	it('should close when named or when the time is up, and count the score', () => {
 		const game = store(round());
 		assert.equal(isOpen(game.round, wednesday), true);
-		assert.equal(isOpen(game.round, weekEnd), false);
+		assert.equal(isOpen(game.round, end), false);
 		endRound(game, wednesday, 'Tovi');
 		assert.equal(isOpen(game.round, wednesday), false);
 		assert.deepEqual(game.score, { guild: 4, botty: 1 });
@@ -120,7 +132,7 @@ describe('weekly word: names', () => {
 	});
 
 	it('should never pick the example from the announcement', () => {
-		assert.ok(lines.announcement(1).includes('"Is it Hogger?"'));
+		assert.ok(lines.announcement(1, end).includes('"Is it Hogger?"'));
 		assert.deepEqual(unusedWords([word, { ...word, id: 'w2', answer: 'Hogger', accepted: [] }], []).map(w => w.id), ['w1']);
 	});
 
@@ -139,9 +151,10 @@ describe('weekly word: the board', () => {
 	});
 
 	it('should only mention a daily limit when there is one', () => {
-		assert.ok(lines.announcement(1).includes('here in chat, one each per day.'));
-		assert.ok(!lines.announcement(0).includes('per day'));
+		assert.ok(lines.announcement(1, end).includes('here in chat, one each per day. A new word means a new question for everyone.'));
+		assert.ok(!lines.announcement(0, end).includes('per day'));
 		assert.ok(!lines.name(0).includes('today'));
+		assert.ok(lines.announcement(1, end).endsWith('Name it by <t:1799053200:f>, or I win.'));
 	});
 
 	it('should list unclear answers without counting them', () => {
@@ -157,7 +170,7 @@ describe('weekly word: the board', () => {
 		assert.ok(board.description!.startsWith('**Tovi** named it on question 1!'));
 	});
 
-	it('should fit a very busy week in one embed', () => {
+	it('should fit a lot of questions in one embed', () => {
 		const board = boardEmbed(store(round(Array.from({ length: 105 }, () => ({ text: 'Is it something '.repeat(5) })))), word).toJSON();
 		assert.ok(board.description!.length <= 4096);
 		assert.ok(board.description!.includes('Is it something'));

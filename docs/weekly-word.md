@@ -1,8 +1,9 @@
 # Guess the Word
 
-Status: live from Monday 2026-12-28.
+Status: live from Monday 2026-12-28. Until 2026-12-30 there was one word a week, which is where the name
+`weekly-word` in the code and the config comes from.
 
-A weekly guessing game in the channel where Botty chats freely. He picks something from Warcraft, and
+A guessing game in the channel where Botty chats freely. He picks something from Warcraft, and
 members ask him yes/no questions about it in chat until someone names it.
 
 **It works when** a member can ask Botty in their own words and get a clear answer, anyone can see at
@@ -12,10 +13,10 @@ a glance what's been ruled out, and nobody can get the word out of him except by
 
 | Rule | Value |
 |---|---|
-| New word | Monday 10:00 server time |
-| Ends | When it's named, or Sunday 23:59 |
-| Named early | The next word still comes on Monday |
-| Questions per member | 1 a day, so at most 7 a week. A new day starts at midnight server time (`questionsPerDay`, 0 for no limit) |
+| New word | Within a minute of the last one's result, at any time of day |
+| Ends | When it's named, or after 7 days |
+| Questions per member | 1 a day for each word. A new day starts at midnight server time (`questionsPerDay`, 0 for no limit). A new word gives everyone a new question |
+| Sent before the word came | Doesn't count, so a late guess at the last word costs nothing |
 | Questions for the whole guild | No limit |
 | Guessing | A question like any other: "Is it Hogger?" |
 | Hint | None. Members find out what kind of thing it is by asking |
@@ -28,12 +29,16 @@ Changed from the first plan (2026-12-27): questions are asked in chat instead of
 the guild has no shared limit of 20. No daily limit was tried too, but then one
 person can name the word alone in an evening, so it stays at one a day to keep it a group effort.
 
+Changed 2026-12-30: the next word used to wait for Monday. The first one was named after 39 hours, which left
+the rest of the week empty. The seven days run from each word's own start, since a fixed day would give
+some words only a day or two.
+
 **Not allowed**, and free to try again:
 
 - Anything that isn't a yes/no question.
 - The name itself: spelling, letters, length, rhymes, translations, alphabetical order, ID numbers.
 - Several things at once: lists, "or", "if". "Is it a murloc, a kobold or a gnoll?" would halve any
-  list of words in the same way every week.
+  list of words in the same way every time.
 
 ## What members see
 
@@ -68,6 +73,8 @@ something that knows the word is ever posted.
    limit. Lists and "if" questions, the ways to get much out of that, are turned down before that step.
 6. **The word is never written to `log.txt`** or an error message. The word list and the saved game are
    git-ignored, since the repo is public.
+7. **The chat model is told what the last word was**, and that older questions and answers in the chat were
+   about that one.
 
 Botty names who asked, as with reminders. The question's words have to be in a message that member
 wrote to him in the last 10 minutes, so nobody can spend someone else's question by writing a line that
@@ -78,26 +85,27 @@ looks like theirs. Each message counts once.
 - Things every WoW player knows, from any expansion, that don't change with patches.
 - Each has a category (for the step that answers, never shown), its accepted names and a fact sheet of about 15 facts, checked against a WoW
   wiki. The answers come from the sheet first, since the model gets details wrong from memory.
-- `config/weekly-words.json`, 12 words to start with (12 weeks). Copied to the VM with
+- `config/weekly-words.json`. At the first word's pace a word lasts one or two days. Copied to the VM with
   `npm run vm -- words`. Picked at random, never repeated. The announcement's example (Hogger) is
-  never picked. When two are left after the current one, Botty sends the bot's owner a direct message. With
-  none left no new game starts. New words need new IDs, and a check against the old ones.
+  never picked. When five or fewer are left after the current one, Botty sends the bot's owner a direct message. With
+  none left no new game starts until there are more. New words need new IDs, and a check against the old ones.
 - Test reports and handovers don't name the words, so whoever runs the bot can play later.
 
 ## Build
 
 - `features/weekly-word/`: `store.ts` (the current word, questions, score, the rules on turns and
-  weeks), `words.ts` (list and name matching), `judge.ts` (the two model calls), `board.ts` (the post),
-  `game.ts` (the chat tool and the weekly timer).
+  when the next word comes), `words.ts` (list and name matching), `judge.ts` (the two model calls), `board.ts` (the post),
+  `game.ts` (the chat tool and the timer).
 - `ai/claude.ts` gets a function for structured output (`output_config.format`) with a fixed set of
   values, at low effort. Forcing a tool call returns a 400 on `claude-sonnet-5-5`. The reply is only
   read when `stop_reason` is `end_turn`, and the value is checked in code, ignoring case. Anything
   else counts as an error.
 - The tool is only offered in the game's channel, while a word is on, when someone is talking to Botty.
 - The result is saved before it's posted. Questions are handled one at a time.
-- A bot that was offline on Monday morning, or switched on midweek, starts the word when it's ready,
-  unless less than two days are left. Then it waits for Monday.
-- A post or board edit that fails is tried again every 10 minutes. A file that can't be read turns the
+- The next word waits until the last result is posted and on its board, for an hour at most. Questions count
+  from when its own board is up.
+- A board someone deleted is posted again after the next question.
+- A result or board edit that fails is tried again every 10 minutes, a new board every 30 seconds. A file that can't be read turns the
   game off and leaves the rest of Botty's chat alone.
 - `config.weeklyWord` holds the channel, the model, the questions per day and the name of the word list.
   Without a channel the game is off. Botty needs Pin Messages there. A test bot uses its own list
@@ -115,7 +123,7 @@ looks like theirs. Each message counts once.
 
 ## Known limits
 
-- Some openers will come back every week ("Is it alive?", "Is it from Northrend?"). That's the game,
+- Some openers will come back with every word ("Is it alive?", "Is it from Northrend?"). That's the game,
   and what to ask next still depends on the word.
 - Botty will now and then get an answer wrong. Correcting one would need someone who knows the word.
 
@@ -125,5 +133,5 @@ looks like theirs. Each message counts once.
 ## Not doing
 
 - **Letting Botty comment on an answer.** He doesn't know the word, so a remark about it could mislead.
-- **Extra hints during the week, points per member, or more than one word a week.** See how the plain
-  game plays first.
+- **Extra hints or points per member.** See how the plain game plays first.
+- **A pause between words, or no new word at night.** Everyone gets a question a day either way.

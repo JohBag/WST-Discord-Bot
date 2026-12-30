@@ -36,7 +36,7 @@ export interface Asker {
 export async function askersFor(trigger: DiscordMessage | ChatInputCommandInteraction, seenUntil: number): Promise<Asker[]> {
 	if (!('author' in trigger)) {
 		const member = trigger.member as GuildMember | null;
-		return [{ userId: trigger.user.id, displayName: member?.displayName ?? trigger.user.displayName, username: trigger.user.username, member }];
+		return [{ userId: trigger.user.id, displayName: member?.displayName ?? trigger.user.displayName, username: trigger.user.username, member, sentAt: trigger.createdTimestamp }];
 	}
 	const recent = await trigger.channel.messages.fetch({ limit: Math.min(100, config.chat.history.maxMessages) }).catch(() => null);
 	const reactChance = getChannelSettings(trigger.channelId).reactChance;

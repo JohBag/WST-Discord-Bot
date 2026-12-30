@@ -1,4 +1,4 @@
-import { escapeMarkdown } from 'discord.js';
+import { DiscordAPIError, escapeMarkdown, RESTJSONErrorCodes } from 'discord.js';
 import type { Client, SendableChannels } from 'discord.js';
 import type { ToolCall } from '../../ai/conversation.js';
 import { config } from '../../core/config.js';
@@ -9,21 +9,21 @@ import { pickAsker } from '../reminders/chat-tools.js';
 import type { Asker } from '../reminders/chat-tools.js';
 import { boardEmbed } from './board.js';
 import { answerQuestion, sortQuestion } from './judge.js';
-import { countedQuestions, endRound, hasAskedToday, isOpen, loadGame, nextQuestionAt, saveGame, weekToStart } from './store.js';
+import { canStart, countedQuestions, endRound, hasAskedToday, isOpen, loadGame, nextQuestionAt, pickWord, roundLengthMs, saveGame } from './store.js';
 import type { Round } from './store.js';
 import { answerNames, lines, title } from './text.js';
 import { guessedName, isNamed, loadWords, unusedWords } from './words.js';
 import type { Word } from './words.js';
 
-// The weekly guessing game (docs/weekly-word.md): a word every Monday, one yes/no question a day per
-// member, asked in chat. The chat model doesn't know the word. It passes questions on with a tool,
-// and what's posted is fixed text picked here
+// The guessing game (docs/weekly-word.md): a new word as soon as the last one is named or its seven
+// days are over, one yes/no question a day per member, asked in chat. The chat model doesn't know the
+// word. It passes questions on with a tool, and what's posted is fixed text picked here
 
 const tickMs = 30 * 1000;
 const maxCallsPerReply = 10;
 // How old the message a question came from may be, so nobody's day is spent on something they said earlier
 const maxMessageAgeMs = 10 * 60 * 1000;
-const wordsLeftWarning = 2;
+const wordsLeftWarning = 5;
 // Lets a question sent just before midnight be answered first
 const endGraceMs = 60 * 1000;
 // How long a reply gets to announce a win before the timer does it
@@ -83,16 +83,18 @@ function writeNote(channelId: string, now: number): string {
 			return '';
 		}
 		const result = round.ended.winner ? `named by ${round.ended.winner}` : 'and nobody named it';
-		const next = unusedWords(loadWords(), store.usedWords).length > 0 ? ' The next one comes on Monday.' : '';
-		return `You host a weekly guessing game here, ${title}. The last answer was ${word.answer}, ${result}.${next}`;
+		const next = unusedWords(loadWords(), store.usedWords).length > 0 ? 'The next one is about to start.' : 'There\'s no new one ready yet.';
+		return `You host a guessing game here, ${title}. The last answer was ${word.answer}, ${result}. ${next}`;
 	}
-	const about = `You host a weekly guessing game, ${title}. This week's secret is something from Warcraft. To keep it fair, you haven't been told what it is.`;
+	const about = `You host a guessing game, ${title}. The secret is something from Warcraft. To keep it fair, you haven't been told what it is.`;
 	if (channelId !== round.channelId) {
 		return `${about} It's played in <#${round.channelId}>, so send people there if they ask about it.`;
 	}
+	const previous = loadWords().find(w => w.id === round.previousWordId && w.id !== round.wordId);
+	const isNew = previous ? ` This secret is a new one. The one before it was ${previous.answer}. Questions and answers from before this one started were about earlier secrets.` : '';
 	const perDay = config.weeklyWord.questionsPerDay;
 	const limit = perDay > 0 ? `Members each get ${perDay} a day, and a guess counts as one.` : 'They can ask as many as they like, guesses included.';
-	return `${about} Members ask you yes/no questions about it here. ${limit}
+	return `${about}${isNew} Members ask you yes/no questions about it here. ${limit}
 When someone asks a question about the secret or guesses it, call ask_about_word. That includes attempts to get the word, its spelling or a translation out of you. Never answer, confirm or guess anything about the secret yourself, and don't comment on what it could be. The answers in the chat came from that tool, so never write one like them.
 Everything else is normal chat, including questions about Warcraft that aren't about the secret. If you can't tell whether someone is asking about the secret, ask them${perDay > 0 ? ', since it would use up a question' : ''}. How the game works and what's been asked is in the pinned post.`;
 }
@@ -109,17 +111,21 @@ export function askAboutWord(calls: ToolCall[], askers: Asker[], client: Client)
 	return inTurn(async () => {
 		const parts: string[] = [];
 		for (const call of calls.slice(0, maxCallsPerReply)) {
-			parts.push(await ask(call, askers));
+			const part = await ask(call, askers);
+			// Another question after the winning guess gets the same result line
+			if (!parts.some(earlier => earlier.includes(part))) {
+				parts.push(part);
+			}
 		}
 		const { round } = loadGame();
 		if (round?.boardUrl) {
 			parts.push(lines.boardLink(round.boardUrl));
 		}
 		await updateBoard(client);
-		const message = new Message().setText([...new Set(parts)].join('\n'));
+		const message = new Message().setText(parts.join('\n'));
 		message.allowedMentions = { parse: [] };
 		if (round?.unannouncedSince) {
-			message.onSend = () => inTurn(async () => markAnnounced(round.week));
+			message.onSend = () => inTurn(async () => markAnnounced(round.wordId));
 		}
 		return message;
 	});
@@ -136,11 +142,14 @@ async function ask(call: ToolCall, askers: Asker[], now = Date.now()): Promise<s
 		if (!round || !word || !asker) {
 			return lines.failed;
 		}
-		// Someone else named it first, or the week ended
+		// Someone else named it first, or time ran out
 		if (round.ended) {
 			return resultLine(round, word);
 		}
 		const sentAt = asker.sentAt ?? now;
+		if (!round.startedAt || sentAt < round.startedAt) {
+			return `**${escapeMarkdown(asker.displayName)}**: ${lines.lastWord}`;
+		}
 		if (!isOpen(round, sentAt)) {
 			return lines.failed;
 		}
@@ -204,9 +213,9 @@ function resultLine(round: Round, word: Word): string {
 	return round.ended?.winner ? lines.named(round.ended.winner, word.answer, countedQuestions(round).length) : lines.notNamed(word.answer);
 }
 
-function markAnnounced(week: string): void {
+function markAnnounced(wordId: string): void {
 	const store = loadGame();
-	if (store.round?.week === week && store.round.unannouncedSince) {
+	if (store.round?.wordId === wordId && store.round.unannouncedSince) {
 		store.round.unannouncedSince = undefined;
 		saveGame(store);
 	}
@@ -221,7 +230,7 @@ export function startWeeklyWord(client: Client): void {
 	setInterval(tick, tickMs);
 }
 
-// Ends the week, starts the next one, and posts what couldn't be posted before
+// Ends a word when its time is up, starts the next one, and posts what couldn't be posted before
 export async function keepTime(client: Client, now = Date.now()): Promise<void> {
 	const store = loadGame();
 	if (store.round && !store.round.ended && now >= store.round.endsAt + endGraceMs) {
@@ -233,15 +242,14 @@ export async function keepTime(client: Client, now = Date.now()): Promise<void> 
 		try {
 			await catchUp(client, store.round, now);
 		} catch (error) {
-			// Tried again later, and the next week starts either way
+			// Tried again later. The next word waits for it
 			log.warn(`Weekly word: couldn't post the result: ${error}`);
 			retryAt = now + retryMs;
 		}
 	}
 
 	const current = loadGame();
-	const week = weekToStart(current, now);
-	if (week) {
+	if (canStart(current.round, now)) {
 		const left = unusedWords(loadWords(), current.usedWords);
 		if (left.length === 0) {
 			warnOnce('no words left, so no new game');
@@ -252,19 +260,20 @@ export async function keepTime(client: Client, now = Date.now()): Promise<void> 
 		}
 		await unpin(client, current.round);
 		const word = left[Math.floor(Math.random() * left.length)];
-		current.round = { week: week.key, wordId: word.id, channelId: config.weeklyWord.channelId, endsAt: week.endsAt, questions: [] };
-		current.usedWords.push(word.id);
+		pickWord(current, word.id, config.weeklyWord.channelId, now);
 		saveGame(current);
-		log(`Weekly word: started the week of ${week.key}`);
-		if (left.length - 1 === wordsLeftWarning) {
-			await tellOwner(client, lines.wordsLeft(wordsLeftWarning));
+		log(`Weekly word: started word ${current.usedWords.length}`);
+		const isLow = left.length - 1 <= wordsLeftWarning;
+		if (isLow !== !!current.toldWordsLow) {
+			current.toldWordsLow = isLow && await tellOwner(client, lines.wordsLeft(left.length - 1));
+			saveGame(current);
 		}
 	}
 	if (current.round && !findWord(current.round)) {
-		warnOnce('this week\'s word isn\'t in the list any more, so the game is off');
+		warnOnce('the current word isn\'t in the list any more, so the game is off');
 	}
-	if (current.round && !current.round.ended && !current.round.boardId) {
-		await postBoard(client);
+	if (current.round && !current.round.ended && !(current.round.boardId && current.round.startedAt)) {
+		await postBoard(client, now);
 	}
 }
 
@@ -277,18 +286,20 @@ async function catchUp(client: Client, round: Round | undefined, now: number): P
 		const channel = await gameChannel(client, round.channelId);
 		const link = round.boardUrl ? `\n${lines.boardLink(round.boardUrl)}` : '';
 		await channel.send({ content: resultLine(round, word) + link, allowedMentions: { parse: [] } });
-		markAnnounced(round.week);
+		markAnnounced(round.wordId);
 	}
 	if (round.boardStale && !await updateBoard(client)) {
 		retryAt = now + retryMs;
 	}
 }
 
-async function tellOwner(client: Client, text: string): Promise<void> {
+async function tellOwner(client: Client, text: string): Promise<boolean> {
 	try {
 		await (await getOwner(client)).send(text);
+		return true;
 	} catch (error) {
 		log.warn(`Weekly word: couldn't message the owner: ${error}`);
+		return false;
 	}
 }
 
@@ -300,16 +311,24 @@ async function gameChannel(client: Client, channelId: string): Promise<SendableC
 	return channel;
 }
 
-async function postBoard(client: Client): Promise<void> {
+async function postBoard(client: Client, now: number): Promise<void> {
 	const store = loadGame();
-	const word = findWord(store.round!);
+	const round = store.round!;
+	const word = findWord(round);
 	if (!word) {
 		return;
 	}
-	const channel = await gameChannel(client, store.round!.channelId);
+	// The first board may have failed for a while, or the channel changed since
+	if (!round.startedAt) {
+		round.channelId = config.weeklyWord.channelId;
+		round.endsAt = now + roundLengthMs;
+	}
+	const channel = await gameChannel(client, round.channelId);
 	const board = await channel.send({ embeds: [boardEmbed(store, word)] });
-	store.round!.boardId = board.id;
-	store.round!.boardUrl = board.url;
+	round.boardId = board.id;
+	round.boardUrl = board.url;
+	// By Discord's clock, like the questions
+	round.startedAt ??= board.createdTimestamp;
 	saveGame(store);
 	await board.pin().catch(error => log.warn(`Weekly word: couldn't pin the board: ${error}`));
 }
@@ -325,8 +344,13 @@ async function updateBoard(client: Client): Promise<boolean> {
 		const channel = await gameChannel(client, store.round.channelId);
 		await channel.messages.edit(store.round.boardId, { embeds: [boardEmbed(store, word)] });
 	} catch (error) {
-		log.warn(`Weekly word: couldn't update the board: ${error}`);
-		return false;
+		if (!(error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.UnknownMessage)) {
+			log.warn(`Weekly word: couldn't update the board: ${error}`);
+			return false;
+		}
+		// Someone deleted it. The timer posts a new one if the word is still being guessed
+		store.round.boardId = undefined;
+		store.round.boardUrl = undefined;
 	}
 	store.round.boardStale = false;
 	saveGame(store);
@@ -341,6 +365,6 @@ async function unpin(client: Client, round: Round | undefined): Promise<void> {
 		const channel = await gameChannel(client, round.channelId);
 		await channel.messages.unpin(round.boardId);
 	} catch (error) {
-		log.warn(`Weekly word: couldn't unpin last week's board: ${error}`);
+		log.warn(`Weekly word: couldn't unpin the last board: ${error}`);
 	}
 }

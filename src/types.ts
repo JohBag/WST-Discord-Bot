@@ -68,7 +68,7 @@ export interface Config {
 		// How long before the start the reminder pings everyone signed up
 		reminderMinutes: number;
 	};
-	// The weekly guessing game (docs/weekly-word.md)
+	// The guessing game (docs/weekly-word.md)
 	weeklyWord: {
 		// Where it's played. Empty turns it off
 		channelId: string;

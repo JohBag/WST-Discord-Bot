@@ -62,6 +62,8 @@ async function reply(trigger: Trigger, reason: ReplyReason): Promise<number> {
 	}
 	// Asked just before the deadline still counts
 	const playing = reason === 'direct' && isPlayedIn(channelId, trigger.createdTimestamp);
+	// Read together with that: a new word can start while he's still working on this reply
+	const note = reason === 'direct' ? gameNote(channelId, trigger.createdTimestamp) : '';
 	// Asked for with /reply, he answers whatever was said
 	const isAskedFor = askedFor.delete(channelId);
 	const picked = reason === 'direct' && !isAskedFor ? [...read.pinged, ...await pickDirected(read.messages, read.overheard, playing)].sort((a, b) => a - b) : undefined;
@@ -75,7 +77,6 @@ async function reply(trigger: Trigger, reason: ReplyReason): Promise<number> {
 	try {
 		const model = config.models.text;
 		const webSearch = config.chat.webSearch;
-		const note = reason === 'direct' ? gameNote(trigger.channelId!) : '';
 		const situation = picked ? sharedChannelNote(picked.map(i => conversation[i])) : undefined;
 		const maker = await findMaker(trigger.guild);
 		const systemPrompt = [buildSystemPrompt(config.prompt, reason, webSearch, Date.now(), situation), maker ? makerNote(maker, reason) : '', note].filter(Boolean).join('\n\n');
@@ -133,7 +134,7 @@ async function reply(trigger: Trigger, reason: ReplyReason): Promise<number> {
 				throw new Error('No text in response');
 			}
 			// Botty's earlier answers in the game are in the chat he reads, so he could make one up
-			const text = playing && looksLikeAnswer(response.text) ? gameLines.failed : response.text;
+			const text = channelId === config.weeklyWord.channelId && looksLikeAnswer(response.text) ? gameLines.failed : response.text;
 			const canTag = maker && reason === 'direct';
 			message.addText(canTag ? tagMaker(text, maker) : text);
 			message.allowedMentions = { parse: [], users: canTag ? [maker.id] : [] };

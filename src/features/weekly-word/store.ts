@@ -1,8 +1,8 @@
 import { load, save } from '../../core/storage.js';
 import { fromWallClock, wallClock } from '../events/when.js';
 
-// The weekly guessing game's state, in the git-ignored config/weekly-word.json so it survives
-// restarts, and the rules on weeks and turns. The word itself is only saved as its ID in the list
+// The guessing game's state, in the git-ignored config/weekly-word.json so it survives
+// restarts, and the rules on words and turns. The word itself is only saved as its ID in the list
 
 export const answers = ['yes', 'no', 'sometimes', 'unclear'] as const;
 export type Answer = typeof answers[number];
@@ -19,9 +19,12 @@ export interface AskedQuestion {
 }
 
 export interface Round {
-	// The Monday it belongs to, as 2026-12-28
-	week: string;
 	wordId: string;
+	// The word before it, which the chat may still be full of
+	previousWordId?: string;
+	// When its first board was posted. Until then nobody knows about it, so a question sent earlier was
+	// about the word before
+	startedAt?: number;
 	channelId: string;
 	endsAt: number;
 	questions: AskedQuestion[];
@@ -29,7 +32,7 @@ export interface Round {
 	boardId?: string;
 	boardUrl?: string;
 	// Set once it's over, with who named the word, if anyone
-	ended?: { winner?: string };
+	ended?: { winner?: string; at?: number };
 	// When a result was reached that hasn't been posted yet
 	unannouncedSince?: number;
 	// The board doesn't show the latest yet
@@ -40,57 +43,39 @@ export interface GameStore {
 	round?: Round;
 	usedWords: string[];
 	score: { guild: number; botty: number };
+	// Whether the bot's owner has heard that the words are running low
+	toldWordsLow?: boolean;
 }
 
 const fileName = 'weekly-word';
-const startHour = 10;
+export const roundLengthMs = 7 * 24 * 60 * 60 * 1000;
 
 export function loadGame(): GameStore {
 	const store = load<Partial<GameStore>>(fileName);
-	return { round: store.round, usedWords: store.usedWords ?? [], score: store.score ?? { guild: 0, botty: 0 } };
+	return { round: store.round, usedWords: store.usedWords ?? [], score: store.score ?? { guild: 0, botty: 0 }, toldWordsLow: store.toldWordsLow };
 }
 
 export function saveGame(store: GameStore): void {
 	save(fileName, store);
 }
 
-export interface Week {
-	key: string;
-	startsAt: number;
-	// Midnight after Sunday
-	endsAt: number;
-	// When the word after it comes
-	nextStartsAt: number;
+// How long the next word waits for a result that can't be posted, such as in a deleted channel
+const giveUpMs = 60 * 60 * 1000;
+
+// The next word comes as soon as the last one's result is posted and on its board
+export function canStart(round: Round | undefined, now: number): boolean {
+	return !round || (!!round.ended
+		&& ((!round.unannouncedSince && !(round.boardId && round.boardStale)) || now - (round.ended.at ?? 0) >= giveUpMs));
 }
 
-export function weekOf(now: number): Week {
-	const today = wallClock(now);
-	const monday = today.day - (today.weekday + 6) % 7;
-	// Days outside the month roll over into the next or the previous one
-	const at = (day: number, hour: number) => {
-		const date = new Date(Date.UTC(today.year, today.month - 1, day));
-		return fromWallClock(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), hour, 0);
-	};
-	return {
-		key: new Date(Date.UTC(today.year, today.month - 1, monday)).toISOString().slice(0, 10),
-		startsAt: at(monday, startHour),
-		endsAt: at(monday + 7, 0),
-		nextStartsAt: at(monday + 7, startHour),
-	};
-}
-
-// A word started later than this would hardly get any questions
-const minTimeLeftMs = 2 * 24 * 60 * 60 * 1000;
-
-// The week that should get a new word now. A bot that was offline on Monday morning starts it late,
-// but not at the weekend
-export function weekToStart(store: GameStore, now: number): Week | undefined {
-	const week = weekOf(now);
-	return now >= week.startsAt && week.endsAt - now >= minTimeLeftMs && store.round?.week !== week.key ? week : undefined;
+// Questions can be asked once its board is up
+export function pickWord(store: GameStore, wordId: string, channelId: string, now: number): void {
+	store.round = { wordId, previousWordId: store.round?.wordId, channelId, endsAt: now + roundLengthMs, questions: [] };
+	store.usedWords.push(wordId);
 }
 
 export function isOpen(round: Round | undefined, now: number): boolean {
-	return !!round && !round.ended && now < round.endsAt;
+	return !!round?.startedAt && !round.ended && now < round.endsAt;
 }
 
 function day(ms: number): string {
@@ -108,16 +93,16 @@ export function hasAskedToday(round: Round, userId: string, now: number, perDay:
 	return perDay > 0 && countedQuestions(round).filter(q => q.userId === userId && day(q.at) === day(now)).length >= perDay;
 }
 
-// Midnight, or the next word when the week ends then
+// Midnight, or the next word if that comes first
 export function nextQuestionAt(round: Round, now: number): number {
 	const today = wallClock(now);
 	const tomorrow = new Date(Date.UTC(today.year, today.month - 1, today.day + 1));
 	const midnight = fromWallClock(tomorrow.getUTCFullYear(), tomorrow.getUTCMonth() + 1, tomorrow.getUTCDate(), 0, 0);
-	return midnight < round.endsAt ? midnight : weekOf(now).nextStartsAt;
+	return Math.min(midnight, round.endsAt);
 }
 
 export function endRound(store: GameStore, now: number, winner?: string): void {
-	store.round!.ended = { winner };
+	store.round!.ended = { winner, at: now };
 	store.round!.unannouncedSince = now;
 	store.round!.boardStale = true;
 	store.score[winner ? 'guild' : 'botty'] += 1;
