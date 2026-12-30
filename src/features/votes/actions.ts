@@ -6,7 +6,7 @@ import { redrawAfterClick } from '../../core/live-post.js';
 import log from '../../core/log.js';
 import { createFromForm, retryForm } from './form.js';
 import { handleManage, saveFromForm } from './manage.js';
-import { livePost, onPost, votePrefix } from './post.js';
+import { livePost, onPost, updateVotePost, votePrefix } from './post.js';
 import { loadVotes, pick, picksOf, saveVotes } from './store.js';
 import type { Vote } from './store.js';
 
@@ -52,6 +52,11 @@ export async function handleVoteInteraction(interaction: AnyInteraction): Promis
 		: undefined;
 	if (problem) {
 		await interaction.reply({ content: problem, flags: MessageFlags.Ephemeral });
+		// The post gets its Manage button even when the click didn't count
+		if (old) {
+			saveVotes(store);
+			await updateVotePost(interaction.client, voteId);
+		}
 		return;
 	}
 	pick(vote, option!, interaction.user.id, displayNameOf(interaction));

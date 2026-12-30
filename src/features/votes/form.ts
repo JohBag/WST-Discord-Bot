@@ -40,7 +40,7 @@ export function buildVoteForm(voteId: string = newVote, filled?: VoteFormValues)
 	const title = new TextInputBuilder().setCustomId('title').setStyle(TextInputStyle.Short).setMaxLength(maxTitleLength).setRequired(true);
 	const options = new TextInputBuilder().setCustomId('options').setStyle(TextInputStyle.Paragraph).setMaxLength(maxOptions * (maxOptionLength + 40)).setRequired(true);
 	if (filled?.title) {
-		title.setValue(filled.title);
+		title.setValue(emojiToNames(filled.title));
 	}
 	if (filled?.options) {
 		options.setValue(filled.options);
@@ -71,7 +71,7 @@ export function buildVoteForm(voteId: string = newVote, filled?: VoteFormValues)
 
 export function editForm(voteId: string, vote: Vote): ModalBuilder {
 	return buildVoteForm(voteId, {
-		title: vote.title,
+		title: emojiToNames(vote.title),
 		options: vote.options.map(o => emojiToNames(o.label)).join('\n'),
 		multiple: vote.multiple,
 		hidden: vote.hidden,
@@ -80,8 +80,10 @@ export function editForm(voteId: string, vote: Vote): ModalBuilder {
 
 export function formValues(interaction: ModalSubmitInteraction): VoteFormValues {
 	const choice = (id: string) => interaction.fields.fields.has(id) ? interaction.fields.getStringSelectValues(id)[0] : undefined;
+	const typed = interaction.fields.getTextInputValue('title').trim();
+	const title = namesToEmoji(typed, interaction.guild);
 	return {
-		title: interaction.fields.getTextInputValue('title').trim(),
+		title: title.length <= maxTitleLength ? title : typed,
 		options: interaction.fields.getTextInputValue('options'),
 		multiple: choice('picks') !== 'one',
 		hidden: choice('names') === 'hidden',

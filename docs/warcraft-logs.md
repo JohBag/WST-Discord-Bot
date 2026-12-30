@@ -33,13 +33,14 @@ icons, same date. It's clear at a glance which bosses died.
 - **A log given with `/log` can be another group's,** such as a pick-up raid the same evening. It only
   counts as a raid that's already posted when the two logs share a boss pull (the same boss, begun within
   30 seconds), and only gets linked from a sign-up post when at least half of those signed up are in it.
-  Otherwise it gets a post of its own. When a raid has several logs, the guild's is shown, then the one
-  with the most pulls.
+  Otherwise it gets a post of its own. Of several logs Botty found by himself,
+  the guild's is shown, then the one with the most pulls. Once one was given with `/log`, the one with the
+  most pulls is shown: the guild's own may have stopped halfway.
 - **Botty checks a log given with `/log` for new pulls** until four hours after its last one. The post stops
   saying it's live after 30 minutes without.
 - **Only raids are kept track of.** `/log` with a dungeon log posts it once, and it isn't updated. A log
   without boss pulls is turned down.
-- **A list too long for Discord's 1024 characters** loses its icons before any names.
+- **A list too long for Discord's 1024 characters** loses its icons before any names, in all three columns.
 
 ## Not doing
 

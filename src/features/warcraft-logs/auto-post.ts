@@ -6,7 +6,7 @@ import { channelToPostIn } from '../../core/posting.js';
 import { exists, load, save } from '../../core/storage.js';
 import UserError from '../../core/user-error.js';
 import { embedReport, fetchRaiders, isLive, reportEmbed } from './embed.js';
-import { fetchReport, findRaidNights, isRaid, pickReport, pullsOf, sharesPull } from './raids.js';
+import { fetchReport, findRaidNights, isRaid, pickFullest, pullsOf, sharesPull } from './raids.js';
 import { linkLog } from '../events/logs.js';
 import { updatePost } from '../events/post-updates.js';
 import type { Pull, RaidNight, Report } from './raids.js';
@@ -79,13 +79,14 @@ export function getSignature(report: Report, now: number = Date.now()): string {
 }
 
 // The raid the night was posted as. Logs found by the polls are the guild's, so the same place at the
-// same time is the same raid. One given with /log can be another group's, so it has to share a pull
+// same time is the same raid. One given with /log can be another group's, so it has to share a pull (raids
+// posted before 2026-12-30 have none saved, and go by time)
 export function findPostedRaid(raids: PostedRaid[], night: RaidNight, given = false): PostedRaid | undefined {
 	const { report } = night;
 	const pulls = pullsOf(report);
 	return raids.find(raid => raid.codes.some(code => night.codes.includes(code)))
 		?? raids.find(raid => raid.zoneId === report.zone?.id && raid.startTime < report.endTime && report.startTime < raid.endTime
-			&& (!(given || raid.given) || sharesPull(raid.pulls ?? [], pulls)));
+			&& (!(given || raid.given) || !raid.pulls || sharesPull(raid.pulls, pulls)));
 }
 
 // The logs given with /log for a raid. One that can't be fetched now is left out until the next poll
@@ -101,7 +102,9 @@ function remember(raid: PostedRaid, report: Report, codes: string[]): void {
 	raid.codes = [...new Set([...raid.codes, ...codes])];
 	raid.startTime = Math.min(raid.startTime, report.startTime);
 	raid.endTime = Math.max(raid.endTime, report.endTime);
-	raid.pulls = pullsOf(report);
+	// Every log's pulls, so a second log covering another part of the raid is still recognised
+	const known = raid.pulls ?? [];
+	raid.pulls = [...known, ...pullsOf(report).filter(pull => !sharesPull([pull], known))];
 }
 
 function newRaid(night: RaidNight, messageId: string | null, given = false): PostedRaid {
@@ -152,7 +155,7 @@ async function poll(client: Client): Promise<void> {
 			}
 		} else {
 			// Judged together with the logs given for it, so the polls and /log agree on which one to show
-			report = pickReport([report, ...await fetchGiven(raid)]);
+			report = pickFullest([report, ...await fetchGiven(raid)]);
 			remember(raid, report, night.codes);
 			await refresh(channel, raid, report);
 		}
@@ -170,7 +173,7 @@ async function poll(client: Client): Promise<void> {
 		if (raid.given && !seen.has(raid) && Date.now() - raid.endTime < checkGivenMs) {
 			const reports = await fetchGiven(raid);
 			if (reports.length > 0) {
-				const report = pickReport(reports);
+				const report = pickFullest(reports);
 				remember(raid, report, []);
 				await refresh(channel, raid, report);
 				save(stateFile, state);
@@ -212,7 +215,7 @@ export function postLog(client: Client<true>, code: string, here: string): Promi
 		let report = given;
 		if (raid) {
 			const others = await Promise.all(raid.codes.filter(c => c !== code).map(c => fetchReport(c).catch(() => null)));
-			report = pickReport([given, ...others.filter(other => other !== null)]);
+			report = pickFullest([given, ...others.filter(other => other !== null)]);
 			// One the polls find anyway needs no fetching by its code
 			if (!raid.codes.includes(code)) {
 				raid.given = [...raid.given ?? [], code];
@@ -233,7 +236,8 @@ export function postLog(client: Client<true>, code: string, here: string): Promi
 		save(stateFile, state);
 		log(`${message ? 'Updated' : 'Posted'} raid ${report.code} from /log`);
 		await link(client, report, raiders.map(r => r.name));
-		return `${message ? 'That raid was already posted. Updated' : 'Posted'}: ${sent.url}`;
+		return message && report.code !== code ? `That raid is already posted, from a log with at least as many pulls: ${sent.url}`
+			: `${message ? 'That raid was already posted. Updated' : 'Posted'}: ${sent.url}`;
 	});
 }
 

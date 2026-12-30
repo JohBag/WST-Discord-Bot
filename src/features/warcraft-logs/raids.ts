@@ -47,12 +47,19 @@ function overlaps(a: Report, b: Report): boolean {
 }
 
 // Prefer reports assigned to the guild, then the most complete one
-export function pickReport(reports: Report[]): Report {
+function pickReport(reports: Report[]): Report {
 	return [...reports].sort((a, b) =>
 		Number(b.guild !== null) - Number(a.guild !== null)
 		|| b.fights.length - a.fights.length
 		|| a.startTime - b.startTime
 	)[0];
+}
+
+// Prefer the most complete one, then the guild's. For raids with a log given with /log: it's often given
+// because the guild's own log is missing half the raid
+export function pickFullest(reports: Report[]): Report {
+	const most = Math.max(...reports.map(report => report.fights.length));
+	return pickReport(reports.filter(report => report.fights.length === most));
 }
 
 // Groups reports of the same zone with overlapping times into one raid night, newest first

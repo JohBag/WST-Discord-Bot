@@ -140,14 +140,34 @@ export function parseOptions(lines: string[]): string[] | { error: string } {
 	return labels;
 }
 
-// Options with votes whose line was changed where it stood. It may be the same option spelled better or
-// a different one, so whoever edits the vote is asked
-export function changedInPlace(vote: Vote, labels: string[]): { option: VoteOption; label: string }[] {
-	if (labels.length !== vote.options.length) {
-		return [];
+// How many letters differ between two texts
+function distance(a: string, b: string): number {
+	let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+	for (let i = 1; i <= a.length; i++) {
+		const next = [i];
+		for (let j = 1; j <= b.length; j++) {
+			next.push(Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)));
+		}
+		row = next;
 	}
-	return vote.options.flatMap((option, i) =>
-		countOf(option) > 0 && !labels.includes(option.label) && !vote.options.some(o => o.label === labels[i]) ? [{ option, label: labels[i] }] : []);
+	return row[b.length];
+}
+
+// Options with votes that are gone from the list, each with the new option written most like it. It may
+// be the same option spelled better or a different one, so whoever edits the vote is asked. One without
+// any new option left for it was simply removed
+export function maybeRenamed(vote: Vote, labels: string[]): { option: VoteOption; label: string }[] {
+	const gone = vote.options.filter(o => countOf(o) > 0 && !labels.includes(o.label));
+	const added = labels.filter(label => !vote.options.some(o => o.label === label));
+	const pairs = gone.flatMap(option => added.map(label => ({ option, label, apart: distance(option.label.toLowerCase(), label.toLowerCase()) })))
+		.sort((x, y) => x.apart - y.apart);
+	const result: { option: VoteOption; label: string }[] = [];
+	for (const { option, label } of pairs) {
+		if (!result.some(r => r.option === option || r.label === label)) {
+			result.push({ option, label });
+		}
+	}
+	return result;
 }
 
 // The new list of options. One still in it keeps its votes, and so do the renamed ones. The rest lose them

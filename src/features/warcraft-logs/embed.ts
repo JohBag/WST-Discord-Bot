@@ -107,12 +107,13 @@ export function raidersOf(details: PlayerDetails): Raider[] {
 }
 
 export function roleFields(raiders: Raider[], specEmoji = getSpecEmoji, iconOf: IconOf = getMarkIcon): APIEmbedField[] {
+	// A field holds 1024 characters, and each icon takes about 28 of them. All columns lose them together
+	const withIcons = (players: Raider[]) => players.map(p => [p.specId && specEmoji(p.classId, p.specId), p.name].filter(Boolean).join(' ')).join('\n');
+	const fits = signupRoles.every(role => withIcons(raiders.filter(r => r.role === role)).length <= maxField);
 	return roleOrder.map(role => {
 		const players = raiders.filter(r => r.role === role);
 		const { icon, emoji, label } = roleHeadings[role];
-		const lines = players.map(p => [p.specId && specEmoji(p.classId, p.specId), p.name].filter(Boolean).join(' ')).join('\n');
-		// A field holds 1024 characters, and each icon takes about 28 of them
-		const value = lines.length <= maxField ? lines : players.map(p => p.name).join('\n').slice(0, maxField);
+		const value = fits ? withIcons(players) : players.map(p => p.name).join('\n').slice(0, maxField);
 		// Discord rejects empty field values
 		return { name: `${iconOf(icon) ?? emoji} ${label} ${players.length}`, value: value || '-', inline: true };
 	});

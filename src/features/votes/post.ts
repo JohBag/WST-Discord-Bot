@@ -28,11 +28,11 @@ export function buildVoteEmbed(vote: Vote): EmbedBuilder {
 	const head = vote.closed
 		? `**Voting closed**\n\n${voted}`
 		: [vote.multiple ? 'Pick as many as you like' : 'Pick one', vote.hidden && 'Names are hidden', voted].filter(Boolean).join('\n');
-	// Without names the options are plain lines: as headings, each would have an empty line under it
-	const description = vote.hidden ? `${head}\n\n${vote.options.map(o => `**${o.label}** ${countOf(o)}`).join('\n')}` : head;
-	const footer = vote.creatorName ? `Vote by ${vote.creatorName}` : undefined;
 	// "Friday 5" as on events, but "20:00 (5)" when an option ends in a number itself
 	const count = (option: VoteOption) => vote.options.some(o => /\d$/.test(o.label)) ? `(${countOf(option)})` : countOf(option);
+	// Without names the options are plain lines: as headings, each would have an empty line under it
+	const description = vote.hidden ? `${head}\n\n${vote.options.map(o => `**${o.label}** ${count(o)}`).join('\n')}` : head;
+	const footer = vote.creatorName ? `Vote by ${vote.creatorName}` : undefined;
 	const sections = vote.hidden ? [] : vote.options.map(option => ({
 		heading: `${option.label} ${count(option)}`,
 		lines: option.voters.map(v => v.name),

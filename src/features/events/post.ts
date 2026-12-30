@@ -4,7 +4,6 @@ import { fitSections, maxTotal } from '../../core/embed.js';
 import type { Section } from '../../core/embed.js';
 import { realmKey } from '../characters/characters.js';
 import { findSpec, gameName, signupRoleOf, signupRoles, signupRolesOf } from '../../wow/games.js';
-import type { SignupRole } from '../../wow/games.js';
 import { iconSpecId, roleHeadings } from '../../wow/emoji.js';
 import type { Mark, MarkIcon } from '../../wow/emoji.js';
 import type { RaidEvent, Signup, SignupStatus } from './store.js';

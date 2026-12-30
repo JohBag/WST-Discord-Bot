@@ -5,9 +5,9 @@ import { show } from '../../core/interactions.js';
 import type { AnyInteraction, ComponentInteraction } from '../../core/interactions.js';
 import log from '../../core/log.js';
 import { isOfficer } from '../../core/officer.js';
-import { editForm, formValues, readOptions } from './form.js';
+import { editForm, emojiToNames, formValues, readOptions } from './form.js';
 import { updateVotePost, voteButton } from './post.js';
-import { changedInPlace, countOf, loadVotes, saveVotes, setOptions, voterCount } from './store.js';
+import { countOf, loadVotes, maybeRenamed, saveVotes, setOptions, voterCount } from './store.js';
 import type { Vote, VoteStore } from './store.js';
 
 // The Manage panel, for whoever started the vote and for officers: edit, close and open
@@ -36,15 +36,15 @@ export function managePanel(voteId: string, vote: Vote, notice?: string) {
 const waiting = new Map<string, { title: string; labels: string[] }>();
 const waitingKey = (interaction: AnyInteraction, voteId: string) => `${interaction.user.id}:${voteId}`;
 
-export function keepVotesQuestion(voteId: string, changed: ReturnType<typeof changedInPlace>) {
+export function keepVotesQuestion(voteId: string, changed: ReturnType<typeof maybeRenamed>) {
 	const votes = changed.reduce((sum, c) => sum + countOf(c.option), 0);
 	return {
 		content: [
-			...changed.map(c => `**${c.option.label}** is now **${c.label}**.`),
-			`Keep the ${votes === 1 ? 'vote' : `${votes} votes`} ${changed.length === 1 ? 'it' : 'they'} had?`,
+			...changed.map(c => `**${c.option.label}** is gone and **${c.label}** is new.`),
+			`Move the ${votes === 1 ? 'vote' : `${votes} votes`} over?`,
 		].join('\n'),
 		components: [row(
-			voteButton(voteId, 'save-keep', votes === 1 ? 'Keep the vote' : 'Keep the votes', ButtonStyle.Primary),
+			voteButton(voteId, 'save-keep', votes === 1 ? 'Move the vote' : 'Move the votes', ButtonStyle.Primary),
 			voteButton(voteId, 'save-drop', votes === 1 ? 'Remove the vote' : 'Remove the votes', ButtonStyle.Danger),
 		)],
 		allowedMentions: { parse: [] as [] },
@@ -53,7 +53,7 @@ export function keepVotesQuestion(voteId: string, changed: ReturnType<typeof cha
 
 async function saveEdit(interaction: AnyInteraction, store: VoteStore, voteId: string, edit: { title: string; labels: string[] }, keepVotes: boolean): Promise<void> {
 	const vote = store[voteId];
-	const renamed = keepVotes ? changedInPlace(vote, edit.labels) : [];
+	const renamed = keepVotes ? maybeRenamed(vote, edit.labels) : [];
 	vote.title = edit.title;
 	setOptions(vote, edit.labels, renamed);
 	saveVotes(store);
@@ -82,12 +82,14 @@ export async function saveFromForm(interaction: ModalSubmitInteraction, voteId: 
 		return;
 	}
 	const values = formValues(interaction);
-	const labels = readOptions(interaction, values, voteId);
-	if (!Array.isArray(labels)) {
-		await show(interaction, labels);
+	const read = readOptions(interaction, values, voteId);
+	if (!Array.isArray(read)) {
+		await show(interaction, read);
 		return;
 	}
-	const changed = changedInPlace(vote, labels);
+	// An option whose emoji has since left the server comes back from the form as :name:. It's the same one
+	const labels = read.map(label => vote.options.find(o => emojiToNames(o.label) === label)?.label ?? label);
+	const changed = maybeRenamed(vote, labels);
 	if (changed.length > 0) {
 		waiting.set(waitingKey(interaction, voteId), { title: values.title, labels });
 		await show(interaction, keepVotesQuestion(voteId, changed));

@@ -26,8 +26,9 @@ voted and whether they may pick more than one.
 - **Manage** is for whoever started the vote and for officers: Edit, and Close voting or Open voting. A
   closed vote keeps its post, greyed out, with Manage.
 - **Edit** changes the title and the options, their order too. An option that's still in the list keeps
-  its votes, and one that was removed loses them, as the form says. When a line with votes was changed
-  where it stood, Botty asks whether to keep them: it can be a typo fixed or a different option.
+  its votes, and one that was removed loses them, as the form says. When one with votes is gone and there
+  are new ones, Botty asks whether to move its votes to the one written most like it: it can be a typo
+  fixed or a different option. Dismissing the question saves nothing.
 - **Pick one and hidden names are fixed when the vote starts,** so nobody's hidden vote is shown later.
 - **Hidden names can be changed like any other vote.** Botty therefore stores who picked what. Whoever
   runs the bot could look it up, members can't.

@@ -14,8 +14,8 @@ export function voteFromChat(args: Record<string, any>, askers: Asker[]): Messag
 	if (!title || 'error' in labels) {
 		return new Message().setText(!title || !('error' in labels) ? 'What should the vote be about?' : labels.error);
 	}
-	// A name that matches nobody: whoever wrote last
-	const asker = pickAsker(askers, args.asker) ?? askers[0];
+	// A name that matches nobody when several wrote: it's nobody's, so only officers can manage it
+	const asker = pickAsker(askers, args.asker) ?? (new Set(askers.map(a => a.userId)).size === 1 ? askers[0] : undefined);
 	return voteMessage(createVote({
 		title,
 		multiple: args.one_pick !== true,

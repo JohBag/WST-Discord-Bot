@@ -5,7 +5,7 @@ import { voteFromChat } from './chat-tool.js';
 import { buildVoteForm, editForm, emojiToNames, namesToEmoji } from './form.js';
 import { canManage, keepVotesQuestion, managePanel } from './manage.js';
 import { buildVoteButtons, buildVoteEmbed } from './post.js';
-import { changedInPlace, countOf, createVote, fromOldVote, parseOptions, pick, setOptions, voterCount } from './store.js';
+import { countOf, createVote, fromOldVote, maybeRenamed, parseOptions, pick, setOptions, voterCount } from './store.js';
 import type { Vote } from './store.js';
 
 function vote(fields: Partial<Vote> = {}, labels = ['Friday', 'Saturday', 'Sunday']): Vote {
@@ -71,6 +71,7 @@ describe('the post', () => {
 
 	it('keeps the count apart from an option that ends in a number', () => {
 		assert.deepEqual(buildVoteEmbed(vote({}, ['19:30', 'Any time'])).toJSON().fields!.map(f => f.name), ['19:30 (0)', 'Any time (0)']);
+		assert.match(buildVoteEmbed(vote({ hidden: true }, ['19:30'])).toJSON().description!, /\*\*19:30\*\* \(0\)$/);
 	});
 
 	it('turns grey with its options off once closed, but keeps Manage', () => {
@@ -141,14 +142,25 @@ describe('editing', () => {
 		assert.equal(new Set(v.options.map(o => o.id)).size, 3);
 	});
 
-	it('asks about an option changed where it stood, only when it has votes', () => {
-		const v = vote({}, ['Fridya', 'Saturday']);
-		assert.deepEqual(changedInPlace(v, ['Friday', 'Saturday']), []);
+	it('asks about a respelled option wherever it ends up and whatever else changed', () => {
+		const v = vote({}, ['Fridya', 'Saturday', 'Tuesday']);
 		choose(v, 'Fridya', '1');
-		const changed = changedInPlace(v, ['Friday', 'Saturday']);
-		assert.equal(keepVotesQuestion('9', changed).content, '**Fridya** is now **Friday**.\nKeep the vote it had?');
+		choose(v, 'Tuesday', '2');
+		for (const labels of [['Friday', 'Saturday', 'Tuesday', 'Sunday'], ['Sunday', 'Saturday', 'Tuesday', 'Friday']]) {
+			assert.deepEqual(maybeRenamed(v, labels).map(r => [r.option.label, r.label]), [['Fridya', 'Friday']]);
+		}
+		// Removed, with nothing new to be it
+		assert.deepEqual(maybeRenamed(v, ['Saturday', 'Tuesday']), []);
+	});
+
+	it('asks about an option only when it has votes', () => {
+		const v = vote({}, ['Fridya', 'Saturday']);
+		assert.deepEqual(maybeRenamed(v, ['Friday', 'Saturday']), []);
+		choose(v, 'Fridya', '1');
+		const changed = maybeRenamed(v, ['Friday', 'Saturday']);
+		assert.equal(keepVotesQuestion('9', changed).content, '**Fridya** is gone and **Friday** is new.\nMove the vote over?');
 		// Moving options around isn't a change
-		assert.deepEqual(changedInPlace(v, ['Saturday', 'Fridya']), []);
+		assert.deepEqual(maybeRenamed(v, ['Saturday', 'Fridya']), []);
 		setOptions(v, ['Friday', 'Saturday'], changed);
 		assert.deepEqual(counts(v), { Friday: 1, Saturday: 0 });
 	});
@@ -195,6 +207,10 @@ describe('a vote from chat', () => {
 		const embed = message.embeds[0].toJSON();
 		assert.equal(embed.footer!.text, 'Vote by Brakka');
 		assert.deepEqual(embed.fields!.map(f => f.name), ['Friday, late 0', 'Sunday 0']);
+	});
+
+	it('is nobody\'s when the name matches none of several', () => {
+		assert.equal(voteFromChat({ asker: 'Kelda', title: 'Which?', options: ['A'] }, [asker('1', 'Tovi'), asker('2', 'Brakka')]).embeds[0].toJSON().footer, undefined);
 	});
 
 	it('answers with what is wrong', () => {

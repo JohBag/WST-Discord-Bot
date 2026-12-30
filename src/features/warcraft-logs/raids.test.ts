@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { groupRaidNights, isRaid, reportCode } from './raids.js';
+import { groupRaidNights, isRaid, pickFullest, reportCode } from './raids.js';
 import type { Fight, Report } from './raids.js';
 
 const hour = 60 * 60 * 1000;
@@ -79,6 +79,16 @@ describe('groupRaidNights', () => {
 	it('should drop non-raid reports and duplicates of the same code', () => {
 		const nights = groupRaidNights([report('raid'), report('raid'), report('dungeon', { fights: [fight(10)] })]);
 		assert.deepEqual(nights.map(night => night.codes), [['raid']]);
+	});
+});
+
+describe('pickFullest', () => {
+	it('should pick the log with the most pulls, and the guild\'s among equals', () => {
+		const guild = { id: 66538 };
+		const crashed = report('crashed', { guild, fights: [fight(4)] });
+		const full = report('full', { guild: null, fights: [fight(4, 1), fight(4, 2)] });
+		assert.equal(pickFullest([crashed, full]).code, 'full');
+		assert.equal(pickFullest([full, { ...full, code: 'guild', guild }]).code, 'guild');
 	});
 });
 
