@@ -3,6 +3,15 @@
 What's built, what's parked and why. Newest first. This repo is public: describe situations, never
 quote guild members or name them.
 
+## 2027-01-01: Who can still ask in Guess the Word
+
+Members forgot whether they had asked that day. Botty is now told who has no question left, so he can answer
+that in chat without it costing a question.
+
+### Not doing
+
+- **The names on the pinned board.** Asking Botty covers it.
+
 ## 2026-12-30: Votes and logs in line with the sign-up posts
 
 The oldest features now work and look like the raid sign-ups. Details in `docs/votes.md` and

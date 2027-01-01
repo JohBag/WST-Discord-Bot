@@ -93,6 +93,15 @@ export function hasAskedToday(round: Round, userId: string, now: number, perDay:
 	return perDay > 0 && countedQuestions(round).filter(q => q.userId === userId && day(q.at) === day(now)).length >= perDay;
 }
 
+// A member's name now, if it's known
+export type NameOf = (userId: string) => string | undefined;
+
+// The names of those with no questions left today
+export function finishedToday(round: Round, now: number, perDay: number, nameOf: NameOf = () => undefined): string[] {
+	const names = new Map(round.questions.map(q => [q.userId, q.userName]));
+	return [...names].filter(([userId]) => hasAskedToday(round, userId, now, perDay)).map(([userId, name]) => nameOf(userId) ?? name);
+}
+
 // Midnight, or the next word if that comes first
 export function nextQuestionAt(round: Round, now: number): number {
 	const today = wallClock(now);

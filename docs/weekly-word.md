@@ -46,6 +46,8 @@ some words only a day or two.
   questions grouped under Yes, No, Sometimes and Unclear. At the end it shows the word, who named it
   and the running score between the guild and Botty.
 - **The answer in chat:** who asked, the question as Botty read it, the answer and a link to the board.
+- **Whether they can still ask:** Botty says so when someone wants to know, in the game's channel (added 2027-01-01, since
+  members lost track). That uses up no question.
 
 No pings.
 
@@ -74,7 +76,7 @@ something that knows the word is ever posted.
 6. **The word is never written to `log.txt`** or an error message. The word list and the saved game are
    git-ignored, since the repo is public.
 7. **The chat model is told what the last word was**, and that older questions and answers in the chat were
-   about that one.
+   about that one. He's also told who has no question left today, by name.
 
 Botty names who asked, as with reminders. The question's words have to be in a message that member
 wrote to him in the last 10 minutes, so nobody can spend someone else's question by writing a line that
@@ -129,6 +131,7 @@ looks like theirs. Each message counts once.
 
 - One reply does one kind of thing, as with Botty's other tools. When someone chats with him in the same
   few seconds as another member's question, only the question gets an answer.
+- Two members with the same display name can't be told apart in chat. When one has asked, Botty says both have.
 
 ## Not doing
 

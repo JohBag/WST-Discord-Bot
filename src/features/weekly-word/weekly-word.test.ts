@@ -1,12 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { canStart, endRound, hasAskedToday, isOpen, nextQuestionAt, pickWord } from './store.js';
+import { canStart, endRound, finishedToday, hasAskedToday, isOpen, nextQuestionAt, pickWord } from './store.js';
 import type { Answer, GameStore, Round } from './store.js';
 import { guessedName, isNamed, unusedWords } from './words.js';
 import type { Word } from './words.js';
 import { boardEmbed } from './board.js';
 import { lines } from './text.js';
-import { findQuestion, looksLikeAnswer } from './game.js';
+import { askedTodayNote, findQuestion, looksLikeAnswer } from './game.js';
 import type { Asker } from '../reminders/chat-tools.js';
 import { selectTools, wordTool } from '../../ai/tools.js';
 
@@ -19,7 +19,7 @@ const end = Date.UTC(2027, 0, 4, 9, 0);
 
 const word: Word = { id: 'w1', answer: 'The Lich King', category: 'character', accepted: ['Lich King', 'Arthas', 'Arthas Menethil'], facts: [] };
 
-function round(questions: { userId?: string; text?: string; answer?: Answer; at?: number }[] = []): Round {
+function round(questions: { userId?: string; userName?: string; text?: string; answer?: Answer; at?: number }[] = []): Round {
 	return {
 		wordId: 'w1', channelId: 'c', startedAt: start, endsAt: end, boardId: 'b',
 		questions: questions.map(q => ({ userId: 'u1', userName: 'Tovi', text: 'Is it undead?', answer: 'yes', at: wednesday, ...q })),
@@ -86,6 +86,28 @@ describe('weekly word: words and turns', () => {
 		assert.equal(hasAskedToday(asked, 'u1', wednesday, 1), false);
 		asked.questions.push({ ...asked.questions[0], answer: 'sometimes' });
 		assert.equal(hasAskedToday(asked, 'u1', wednesday, 1), true);
+	});
+
+	it('should know who has no question left today', () => {
+		const asked = round([
+			{ userId: 'u1', userName: 'Tovi' },
+			{ userId: 'u2', userName: 'Maren', answer: 'unclear' },
+			{ userId: 'u3', userName: 'Old', at: wednesday - 24 * hour },
+			{ userId: 'u4', userName: 'Brakk', answer: 'no' },
+		]);
+		assert.deepEqual(finishedToday(asked, wednesday, 1), ['Tovi', 'Brakk']);
+		assert.deepEqual(finishedToday(asked, wednesday, 2), []);
+		// Brakk changed nickname after asking
+		assert.deepEqual(finishedToday(asked, wednesday, 1, id => id === 'u4' ? 'Brakkus' : undefined), ['Tovi', 'Brakkus']);
+		// 23:59 and midnight in Paris
+		assert.deepEqual(finishedToday(asked, wednesday + 4 * hour - 1, 1), ['Tovi', 'Brakk']);
+		assert.deepEqual(finishedToday(asked, wednesday + 4 * hour, 1), []);
+	});
+
+	it('should tell the chat who can still ask, unless there is no limit', () => {
+		assert.match(askedTodayNote(round([{}]), wednesday, 1), /no question left today: \["Tovi"\]\. Everyone else can still ask\./);
+		assert.match(askedTodayNote(round(), wednesday, 1), /everyone can still ask/);
+		assert.equal(askedTodayNote(round([{}]), wednesday, 0), '');
 	});
 
 	it('should point to the next word when that comes before midnight', () => {

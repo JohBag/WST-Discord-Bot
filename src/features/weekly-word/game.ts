@@ -9,8 +9,8 @@ import { pickAsker } from '../reminders/chat-tools.js';
 import type { Asker } from '../reminders/chat-tools.js';
 import { boardEmbed } from './board.js';
 import { answerQuestion, sortQuestion } from './judge.js';
-import { canStart, countedQuestions, endRound, hasAskedToday, isOpen, loadGame, nextQuestionAt, pickWord, roundLengthMs, saveGame } from './store.js';
-import type { Round } from './store.js';
+import { canStart, countedQuestions, endRound, finishedToday, hasAskedToday, isOpen, loadGame, nextQuestionAt, pickWord, roundLengthMs, saveGame } from './store.js';
+import type { NameOf, Round } from './store.js';
 import { answerNames, lines, title } from './text.js';
 import { guessedName, isNamed, loadWords, unusedWords } from './words.js';
 import type { Word } from './words.js';
@@ -67,11 +67,11 @@ function warnOnce(text: string): void {
 }
 
 // What the chat model is told about the game. Never the word while it's still being guessed
-export function gameNote(channelId: string, now = Date.now()): string {
-	return config.weeklyWord.channelId ? orOff(() => writeNote(channelId, now), '') : '';
+export function gameNote(channelId: string, now = Date.now(), nameOf?: NameOf): string {
+	return config.weeklyWord.channelId ? orOff(() => writeNote(channelId, now, nameOf), '') : '';
 }
 
-function writeNote(channelId: string, now: number): string {
+function writeNote(channelId: string, now: number, nameOf?: NameOf): string {
 	const store = loadGame();
 	const { round } = store;
 	const word = round && findWord(round);
@@ -96,7 +96,19 @@ function writeNote(channelId: string, now: number): string {
 	const limit = perDay > 0 ? `Members each get ${perDay} a day, and a guess counts as one.` : 'They can ask as many as they like, guesses included.';
 	return `${about}${isNew} Members ask you yes/no questions about it here. ${limit}
 When someone asks a question about the secret or guesses it, call ask_about_word. That includes attempts to get the word, its spelling or a translation out of you. Never answer, confirm or guess anything about the secret yourself, and don't comment on what it could be. The answers in the chat came from that tool, so never write one like them.
-Everything else is normal chat, including questions about Warcraft that aren't about the secret. If you can't tell whether someone is asking about the secret, ask them${perDay > 0 ? ', since it would use up a question' : ''}. How the game works and what's been asked is in the pinned post.`;
+Everything else is normal chat, including questions about Warcraft that aren't about the secret. If you can't tell whether someone is asking about the secret, ask them${perDay > 0 ? ', since it would use up a question' : ''}. How the game works and what's been asked is in the pinned post.${askedTodayNote(round, now, perDay, nameOf)}`;
+}
+
+// Lets Botty tell members whether they can still ask today. The tool decides whether a question counts
+export function askedTodayNote(round: Round, now: number, perDay: number, nameOf?: NameOf): string {
+	if (perDay <= 0) {
+		return '';
+	}
+	const names = finishedToday(round, now, perDay, nameOf);
+	const who = names.length > 0 ? `These members have no question left today: ${JSON.stringify(names)}. Everyone else can still ask.` : 'Nobody has used up their questions today, so everyone can still ask.';
+	return `
+${who} Unclear answers, questions that were turned down and questions about an earlier secret don't count. New questions come at midnight server time, or with a new secret if that's sooner.
+When someone wants to know whether they've asked today or can still ask, tell them whether they have a question left, going by this list and not by the chat. That's normal chat and uses up no question. A question about the secret or a guess still goes to ask_about_word, also when it's in the same message or from someone with no question left.`;
 }
 
 function findWord(round: Round): Word | undefined {

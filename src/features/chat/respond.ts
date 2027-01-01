@@ -63,7 +63,7 @@ async function reply(trigger: Trigger, reason: ReplyReason): Promise<number> {
 	// Asked just before the deadline still counts
 	const playing = reason === 'direct' && isPlayedIn(channelId, trigger.createdTimestamp);
 	// Read together with that: a new word can start while he's still working on this reply
-	const note = reason === 'direct' ? gameNote(channelId, trigger.createdTimestamp) : '';
+	const note = reason === 'direct' ? gameNote(channelId, trigger.createdTimestamp, id => trigger.guild?.members.cache.get(id)?.displayName) : '';
 	// Asked for with /reply, he answers whatever was said
 	const isAskedFor = askedFor.delete(channelId);
 	const picked = reason === 'direct' && !isAskedFor ? [...read.pinged, ...await pickDirected(read.messages, read.overheard, playing)].sort((a, b) => a - b) : undefined;
