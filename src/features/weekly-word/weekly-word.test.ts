@@ -6,7 +6,7 @@ import { guessedName, isNamed, unusedWords } from './words.js';
 import type { Word } from './words.js';
 import { boardEmbed } from './board.js';
 import { lines } from './text.js';
-import { askedTodayNote, findQuestion, looksLikeAnswer } from './game.js';
+import { askedTodayNote, findQuestion, looksLikeAnswer, thinkingAloudNote } from './game.js';
 import type { Asker } from '../reminders/chat-tools.js';
 import { selectTools, wordTool } from '../../ai/tools.js';
 
@@ -108,6 +108,12 @@ describe('weekly word: words and turns', () => {
 		assert.match(askedTodayNote(round([{}]), wednesday, 1), /no question left today: \["Tovi"\]\. Everyone else can still ask\./);
 		assert.match(askedTodayNote(round(), wednesday, 1), /everyone can still ask/);
 		assert.equal(askedTodayNote(round([{}]), wednesday, 0), '');
+	});
+
+	it('should tell Botty to leave thinking aloud alone, and ask first only when questions are limited', () => {
+		assert.match(thinkingAloudNote(1), /not a guess or not a question, take their word for it/);
+		assert.match(thinkingAloudNote(1), /ask whether they want to use it/);
+		assert.doesNotMatch(thinkingAloudNote(0), /ask whether they want|limit/);
 	});
 
 	it('should point to the next word when that comes before midnight', () => {
@@ -215,6 +221,13 @@ describe('weekly word: the chat tool', () => {
 		assert.equal(findQuestion(askers, 'tovi', 'is it undead?', none, wednesday)?.messageId, '1');
 		assert.equal(findQuestion(askers, 'tovi', 'is it undead?', new Set(['1']), wednesday), undefined);
 		assert.equal(findQuestion(askers, 'tovi', 'is it undead?', none, wednesday + hour), undefined);
+	});
+
+	it('should find a theory its member wants to ask after all, but not one from someone else', () => {
+		const askers = [said('Tovi', 'yes', '2'), said('Tovi', 'I think it\'s gonna be Ragnaros', '1'), said('Ida', 'hey botty', '3')];
+		assert.equal(findQuestion(askers, 'Tovi', 'Is it Ragnaros?', none, wednesday)?.messageId, '1');
+		assert.equal(findQuestion(askers, 'Ida', 'Is it Ragnaros?', none, wednesday), undefined);
+		assert.equal(findQuestion(askers, 'Tovi', 'Is it the', none, wednesday), undefined);
 	});
 
 	it('should spot a chat reply that copies the look of an answer', () => {

@@ -96,7 +96,14 @@ function writeNote(channelId: string, now: number, nameOf?: NameOf): string {
 	const limit = perDay > 0 ? `Members each get ${perDay} a day, and a guess counts as one.` : 'They can ask as many as they like, guesses included.';
 	return `${about}${isNew} Members ask you yes/no questions about it here. ${limit}
 When someone asks a question about the secret or guesses it, call ask_about_word. That includes attempts to get the word, its spelling or a translation out of you. Never answer, confirm or guess anything about the secret yourself, and don't comment on what it could be. The answers in the chat came from that tool, so never write one like them.
+${thinkingAloudNote(perDay)}
 Everything else is normal chat, including questions about Warcraft that aren't about the secret. If you can't tell whether someone is asking about the secret, ask them${perDay > 0 ? ', since it would use up a question' : ''}. How the game works and what's been asked is in the pinned post.${askedTodayNote(round, now, perDay, nameOf)}`;
+}
+
+// Keeps Botty from passing on what a member only said, which would use up their question
+export function thinkingAloudNote(perDay: number): string {
+	const ask = perDay > 0 ? ' If they have a question left today, ask whether they want to use it on that, quoting their words exactly instead of turning them into a question. If they say yes, pass on those same words. If they have none left, just chat, and leave their limit out of it.' : ' Just chat.';
+	return `Only pass on what they want answered: "Is it Hogger?", "can you ride it", "I'll go with Hogger". When they say it's not a guess or not a question, take their word for it: don't call the tool or ask whether to count it, just chat. Thinking aloud isn't a question either, such as "I think it's gonna be Hogger" or "so you can buy it".${ask} Never say whether an idea sounds likely.`;
 }
 
 // Lets Botty tell members whether they can still ask today. The tool decides whether a question counts
@@ -207,9 +214,13 @@ export function findQuestion(askers: Asker[], name: unknown, question: string, h
 	)));
 }
 
+// Words the model adds when it turns "I think it's Hogger" into "Is it Hogger?"
+const askingWords = new Set(['is', 'it', 'a', 'an', 'the']);
+
 // The model may tidy up a word in a long question
 function isQuoted(wanted: string[], said: Set<string>): boolean {
-	return wanted.filter(w => said.has(w)).length >= wanted.length * 0.8;
+	const isSaid = (words: string[]) => words.length > 0 && words.filter(w => said.has(w)).length >= words.length * 0.8;
+	return isSaid(wanted) || isSaid(wanted.filter(w => !askingWords.has(w)));
 }
 
 function wordsIn(text: string): string[] {

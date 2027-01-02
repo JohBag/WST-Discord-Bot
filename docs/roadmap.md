@@ -3,6 +3,12 @@
 What's built, what's parked and why. Newest first. This repo is public: describe situations, never
 quote guild members or name them.
 
+## 2027-01-02: Thinking aloud isn't a guess
+
+Botty took theories about the secret for guesses, even when the member said it wasn't one. Now he only passes
+on what someone wants answered. For a theory he asks first whether they want to use their question on it, so a
+real guess put that way takes one more message.
+
 ## 2027-01-01: Who can still ask in Guess the Word
 
 Members forgot whether they had asked that day. Botty is now told who has no question left, so he can answer

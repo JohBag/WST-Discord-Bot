@@ -21,7 +21,7 @@ a glance what's been ruled out, and nobody can get the word out of him except by
 | Guessing | A question like any other: "Is it Hogger?" |
 | Hint | None. Members find out what kind of thing it is by asking |
 | Answers | Yes, No, Sometimes, Unclear. Unclear doesn't use the day's question and isn't in the total |
-| Doesn't use it | A question that breaks the rules below, and any error |
+| Doesn't use it | A question that breaks the rules below, thinking aloud, anything they say isn't a guess, and any error |
 | Win | Someone names it: the guild wins and that member gets the credit |
 | Loss | Botty wins and shows the word |
 
@@ -48,6 +48,9 @@ some words only a day or two.
 - **The answer in chat:** who asked, the question as Botty read it, the answer and a link to the board.
 - **Whether they can still ask:** Botty says so when someone wants to know, in the game's channel (added 2027-01-01, since
   members lost track). That uses up no question.
+- **Thinking aloud** ("I think it's gonna be Hogger") isn't passed on. Botty asks whether they want to use
+  their question on it, or just chats if they have none left. When they say it's not a guess, he takes their
+  word for it (added 2027-01-02, since he took both for guesses).
 
 No pings.
 

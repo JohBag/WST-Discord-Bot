@@ -31,7 +31,7 @@ const asker = {
 export const tools: ToolDefinition[] = [
 	{
 		name: wordTool,
-		description: 'Passes on a question about the secret of the guessing game, or a guess, and posts the answer. Call it once for each person who asked one you haven\'t answered yet.',
+		description: 'Passes on a question about the secret of the guessing game, or a guess, and posts the answer. Call it once for each person who asked one you haven\'t answered yet. Not for thinking aloud, or for what they say is not a guess.',
 		parameters: {
 			type: 'object',
 			properties: {
